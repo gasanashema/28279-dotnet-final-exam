@@ -8,7 +8,7 @@
 ## Milestone Checklist
 - [x] `v0.2.0` — Git Repo, Solution & Docker/XAMPP Foundation
 - [x] `v0.3.0` — Domain Models (24 entities), EF Core DbContext, XAMPP Migration & Seed Data
-- [ ] `v0.4.0` — Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index`
+- [x] `v0.4.0` — Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index`
 - [ ] `v0.5.0` — Real Gmail SMTP Service & Notification Logging
 - [ ] `v0.6.0` — Cookie Authentication & Real Email OTP Login Flow
 - [ ] `v0.7.0` — User Management CRUD & System Audit Log Baseline

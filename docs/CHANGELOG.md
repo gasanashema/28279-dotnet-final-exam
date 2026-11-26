@@ -5,6 +5,12 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-26
+### Added
+- Vendored local `Chart.js` (`4.4.7`), `Bootstrap Icons` (`1.11.3`), and `.ttf` fonts into `SiteTrack/wwwroot/lib/` and `SiteTrack/wwwroot/fonts/` with zero external CDN dependencies.
+- Implemented `SiteTrack/wwwroot/css/site.css` and `SiteTrack/wwwroot/js/site.js` matching `docs/design-patterns.md` tokens (`#F4F6FA` canvas, `#FFFFFF` cards, `#1D63ED` primary, `1px solid #E5E9F2` hairline borders, tabular numerals, and mobile `< 992px` off-canvas sidebar drawer).
+- Built the shared `_Layout.cshtml` shell (`240px` sidebar, `60px` sticky header, `Ctrl+K` search, `TempData` alert banners) and updated `HomeController` / `Views/Home/Index.cshtml` to present the SiteTrack project introduction and live XAMPP database readiness status.
+
 ## [0.3.0] - 2026-11-26
 ### Added
 - Created 25 EF Core domain models in `SiteTrack/Models/` (16 SRS core entities + 9 extension entities) with Data Annotations and `ISoftDeletable` / `IAuditableTimestamps`.

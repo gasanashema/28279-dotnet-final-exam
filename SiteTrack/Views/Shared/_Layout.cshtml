@@ -1,50 +1,157 @@
-﻿<!DOCTYPE html>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var displayName = User.Identity?.Name ?? "Guest Visitor";
+    var displayRole = isAuthenticated ? (User.IsInRole("Admin") ? "Administrator" : "Site Manager") : "Public Overview";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SiteTrack</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - SiteTrack Construction Manager</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/SiteTrack.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SiteTrack</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+<div class="st-shell">
+    <div id="stSidebarBackdrop" class="st-sidebar-backdrop"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="stSidebar" class="st-sidebar" aria-label="Primary Navigation">
+        <div class="st-sidebar-brand">
+            <a class="st-brand-mark" asp-controller="Home" asp-action="Index">
+                <span class="st-brand-icon"><i class="bi bi-building-gear"></i></span>
+                <span>
+                    <span class="st-brand-name">SiteTrack</span>
+                </span>
+                <span class="st-brand-tag">CM</span>
+            </a>
+            <button id="stSidebarClose" type="button" class="btn btn-sm btn-light d-lg-none" aria-label="Close Menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <nav class="st-sidebar-nav">
+            <div class="st-nav-section-label">Workspace</div>
+            <a class="st-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+               asp-controller="Home" asp-action="Index">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>@(isAuthenticated ? "Dashboard" : "Project Overview")</span>
+            </a>
+
+            @if (!isAuthenticated)
+            {
+                <a class="st-nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")"
+                   asp-controller="Home" asp-action="Privacy">
+                    <i class="bi bi-shield-check"></i>
+                    <span>System Policies</span>
+                </a>
+
+                <div class="st-nav-section-label mt-2">Access</div>
+                <a class="st-nav-link @(currentController == "Account" ? "active" : "")"
+                   asp-controller="Account" asp-action="Login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Sign In (OTP)</span>
+                </a>
+            }
+            else
+            {
+                <div class="st-nav-section-label mt-2">Site Operations</div>
+                <span class="st-nav-link text-muted"><i class="bi bi-kanban"></i><span>Modules unlocking...</span></span>
+            }
+        </nav>
+
+        <div class="st-sidebar-footer">
+            <div class="st-sidebar-card">
+                <div class="fw-semibold" style="font-size: 12.5px;">SiteTrack Construction</div>
+                <div class="text-muted" style="font-size: 11px;">AUCA • ASP.NET Core MVC</div>
+            </div>
+
+            <div class="st-sidebar-card d-flex align-items-center gap-2">
+                <span class="st-avatar-circle">@displayName[..1].ToUpperInvariant()</span>
+                <div class="min-w-0">
+                    <div class="fw-semibold text-truncate" style="font-size: 12.5px;">@displayName</div>
+                    <div class="d-flex align-items-center gap-1" style="font-size: 11px; color: var(--st-text-muted);">
+                        <span style="color: var(--st-success);">●</span>
+                        <span class="text-truncate">@displayRole</span>
+                    </div>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+            <div class="text-center text-muted" style="font-size: 11px;">
+                SiteTrack CM &copy; 2026
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="st-main-wrap">
+        <header class="st-topbar">
+            <div class="d-flex align-items-center gap-2 flex-grow-1">
+                <button id="stSidebarToggle" type="button" class="st-icon-btn d-lg-none" aria-label="Open Menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="st-search-box d-none d-sm-block">
+                    <i class="bi bi-search st-search-icon"></i>
+                    <input id="stGlobalSearch" type="search" class="st-search-input"
+                           placeholder="Search projects, materials, workers..." aria-label="Search" />
+                    <span class="st-kbd-hint">Ctrl+K</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                @if (isAuthenticated)
+                {
+                    <a class="st-btn-primary" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-plus-lg"></i>
+                        <span class="d-none d-md-inline">Quick Create</span>
+                    </a>
+                    <a class="st-icon-btn" href="#" title="Notifications" aria-label="Notifications">
+                        <i class="bi bi-bell"></i>
+                        <span class="st-badge-count">0</span>
+                    </a>
+                }
+                else
+                {
+                    <a class="st-btn-primary" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>Sign In</span>
+                    </a>
+                }
+                <a class="st-icon-btn" asp-controller="Home" asp-action="Privacy" title="System Info" aria-label="System Info">
+                    <i class="bi bi-question-circle"></i>
+                </a>
+            </div>
+        </header>
+
+        <main class="st-content" role="main">
+            @if (TempData["Success"] is string successMsg)
+            {
+                <div class="st-alert st-alert-success" role="alert">
+                    <span><i class="bi bi-check-circle-fill me-2"></i>@successMsg</span>
+                    <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string errorMsg)
+            {
+                <div class="st-alert st-alert-danger" role="alert">
+                    <span><i class="bi bi-exclamation-triangle-fill me-2"></i>@errorMsg</span>
+                    <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+                </div>
+            }
+
             @RenderBody()
         </main>
     </div>
+</div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SiteTrack - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/chartjs/chart.umd.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

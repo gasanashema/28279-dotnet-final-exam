@@ -8,7 +8,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 
 ## Progress
 - [x] Phase 1: Git Repo, Solution & Docker/XAMPP Foundation (`v0.2.0`)
-- [ ] Phase 2: Domain Models, EF Core DbContext, XAMPP Migration & Seed Data (`v0.3.0`)
+- [x] Phase 2: Domain Models, EF Core DbContext, XAMPP Migration & Seed Data (`v0.3.0`)
 - [ ] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
 - [ ] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
 - [ ] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
@@ -70,7 +70,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Automated xUnit tests verify soft-deleted entities are excluded by default queries.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-26: Completed `v0.3.0` — 25 domain models, `SiteTrackDbContext` with global soft-delete filters, `InitialCreate` applied to XAMPP MariaDB (`site_track_construction_manager_db`), `docs/schema.sql`, `DbInitializer`, and 6/6 passing xUnit tests.
 
 ---
 

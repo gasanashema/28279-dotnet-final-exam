@@ -5,6 +5,10 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-11-26
+### Fixed
+- Updated `SiteTrack/Properties/launchSettings.json` to bind `http://+:5000;http://+:8080` so `dotnet watch` exposes port `5000` properly from Docker.
+
 ## [0.2.0] - 2026-11-26
 ### Added
 - Created `SiteTrack.sln`, ASP.NET Core MVC project `SiteTrack` (`net10.0`), and xUnit project `SiteTrack.Tests`.

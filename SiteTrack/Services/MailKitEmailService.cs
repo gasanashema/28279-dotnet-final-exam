@@ -56,7 +56,8 @@ public class MailKitEmailService : IEmailService
 
             await client.ConnectAsync(_options.Host, _options.Port, secureOption, cancellationToken);
             await client.AuthenticateAsync(_options.Username, _options.Password, cancellationToken);
-            await client.SendAsync(message, cancellationToken);
+            var sendRequest = new SmtpSendRequest(message);
+            await client.SendAsync(FormatOptions.Default, sendRequest, cancellationToken);
             await client.DisconnectAsync(true, cancellationToken);
 
             return new EmailSendResult(true);

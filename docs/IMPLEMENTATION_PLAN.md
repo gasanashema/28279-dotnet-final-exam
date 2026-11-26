@@ -6,7 +6,7 @@
 - **Detailed Phases:** [docs/phase-by-phase-plan.md](./phase-by-phase-plan.md)
 
 ## Milestone Checklist
-- [ ] `v0.2.0` — Git Repo, Solution & Docker/XAMPP Foundation
+- [x] `v0.2.0` — Git Repo, Solution & Docker/XAMPP Foundation
 - [ ] `v0.3.0` — Domain Models (24 entities), EF Core DbContext, XAMPP Migration & Seed Data
 - [ ] `v0.4.0` — Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index`
 - [ ] `v0.5.0` — Real Gmail SMTP Service & Notification Logging

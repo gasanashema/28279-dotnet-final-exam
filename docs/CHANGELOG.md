@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-26
+### Added
+- Created `SiteTrack.sln`, ASP.NET Core MVC project `SiteTrack` (`net10.0`), and xUnit project `SiteTrack.Tests`.
+- Installed NuGet packages: `Pomelo.EntityFrameworkCore.MySql` (`9.0.0`), `Microsoft.EntityFrameworkCore.Design` (`9.0.0`), `BCrypt.Net-Next`, `MailKit`, `QuestPDF`, `ClosedXML`, and `Microsoft.EntityFrameworkCore.InMemory`.
+- Configured `SiteTrack/appsettings.json` (`host.docker.internal:3306` targeting `site_track_construction_manager_db`), `SiteTrack/appsettings.Example.json`, and `SiteTrack/wwwroot/uploads/.gitkeep`.
+- Verified solution build, test execution, and HTTP 200 startup on port `5000` inside Docker.
+
 ## [0.1.0] - 2026-11-26
 ### Added
 - Initialized project planning and governance documentation (`plan.md`, `docs/student-guide.md`, `docs/design-patterns.md`, `docs/phase-by-phase-plan.md`).

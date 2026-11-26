@@ -7,7 +7,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 ---
 
 ## Progress
-- [ ] Phase 1: Git Repo, Solution & Docker/XAMPP Foundation (`v0.2.0`)
+- [x] Phase 1: Git Repo, Solution & Docker/XAMPP Foundation (`v0.2.0`)
 - [ ] Phase 2: Domain Models, EF Core DbContext, XAMPP Migration & Seed Data (`v0.3.0`)
 - [ ] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
 - [ ] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
@@ -51,7 +51,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Git repo is clean on `main`, merged from feature branch, and tagged `v0.2.0`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-26: Completed `v0.2.0` scaffold and `v0.2.1` Docker `launchSettings.json` port fix + `FinalExam` folder rename.
 
 ---
 

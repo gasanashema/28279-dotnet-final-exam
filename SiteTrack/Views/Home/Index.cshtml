@@ -1,8 +1,139 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model SiteTrack.ViewModels.HomeOverviewViewModel
+@{
+    ViewData["Title"] = "Project Overview";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- Hero Welcome Banner -->
+<section class="st-card-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="st-pill st-pill-primary">
+                    <i class="bi bi-building"></i>
+                    ASP.NET Core MVC &bull; Dot Net Final Project
+                </span>
+                <span class="st-pill @(Model.DatabaseConnected ? "st-pill-success" : "st-pill-danger")">
+                    <i class="bi bi-database-check"></i>
+                    @(Model.DatabaseConnected ? "XAMPP MySQL Connected" : "Database Offline")
+                </span>
+            </div>
+
+            <h1 class="st-hero-title mb-2">SiteTrack Construction Manager</h1>
+            <p class="mb-3" style="color: var(--st-text-secondary); max-width: 680px;">
+                Centralized construction site operations platform built to eliminate untracked material consumption,
+                give real-time multi-site visibility, and enforce transparent daily labor (<em>umubyizi</em>) attendance-to-payment accountability.
+            </p>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a class="st-btn-primary" asp-controller="Account" asp-action="Login">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Sign In with Email OTP</span>
+                </a>
+                <a class="st-btn-secondary" asp-controller="Home" asp-action="Privacy">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Student &amp; System Scope</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="st-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-card-title">Platform Readiness</span>
+                    <span class="st-pill st-pill-success">Active</span>
+                </div>
+                <div class="d-flex flex-column gap-2 st-tabular" style="font-size: 12.5px;">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Student Name</span>
+                        <span class="fw-semibold">Shema Philbert Gasana</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Student ID</span>
+                        <span class="fw-semibold">28279</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Database Schema</span>
+                        <span class="fw-semibold">25 Relational Tables</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Target Database</span>
+                        <span class="fw-semibold text-primary">site_track_construction_manager_db</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Problem & Intended Users -->
+<section class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="st-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="st-icon-badge" style="background-color: var(--st-primary-soft); color: var(--st-primary);">
+                    <i class="bi bi-person-badge-fill"></i>
+                </span>
+                <div>
+                    <h2 class="st-card-title">Administrator Role</h2>
+                    <div class="text-muted" style="font-size: 12px;">Cross-site oversight &amp; governance</div>
+                </div>
+            </div>
+            <p class="mb-0" style="color: var(--st-text-secondary);">
+                Manages user accounts, granular permissions, construction projects, Site Manager assignments,
+                material catalogs, supplier directory, stock adjustments, cross-project comparisons, and PDF/Excel/CSV reports.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="st-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="st-icon-badge" style="background-color: var(--st-success-soft); color: var(--st-success);">
+                    <i class="bi bi-hard-hat"></i>
+                </span>
+                <div>
+                    <h2 class="st-card-title">Site Manager Role</h2>
+                    <div class="text-muted" style="font-size: 12px;">Scoped strictly to assigned sites</div>
+                </div>
+            </div>
+            <p class="mb-0" style="color: var(--st-text-secondary);">
+                Records material purchases, daily material usage, wastage with supporting evidence,
+                daily site reports with progress photos, task updates, daily worker attendance, and attendance-verified wage payments.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Key Architectural Safeguards -->
+<section class="st-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="st-card-title">Core System Safeguards</h2>
+        <span class="text-muted" style="font-size: 12px;">Enforced Server-Side via EF Core &amp; MVC</span>
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+            <div class="st-subcard h-100">
+                <div class="fw-semibold mb-1"><i class="bi bi-box-seam text-primary me-1"></i> Material Audit Trail</div>
+                <div class="text-muted" style="font-size: 12px;">Weighted average unit pricing, low-stock alerts, and read-only IN/OUT/ADJUSTMENT/TRANSFER/WASTAGE movements.</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="st-subcard h-100">
+                <div class="fw-semibold mb-1"><i class="bi bi-people text-success me-1"></i> 1:1 Labor Payment Guard</div>
+                <div class="text-muted" style="font-size: 12px;">Worker wage payments require a unique <code>PRESENT</code> attendance record on the same project and date.</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="st-subcard h-100">
+                <div class="fw-semibold mb-1"><i class="bi bi-envelope-check text-warning me-1"></i> Real Email OTP Gate</div>
+                <div class="text-muted" style="font-size: 12px;">Single-use expiring 6-digit OTP verification delivered via Gmail SMTP and tracked in <code>notification_logs</code>.</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="st-subcard h-100">
+                <div class="fw-semibold mb-1"><i class="bi bi-file-earmark-bar-graph text-danger me-1"></i> Multi-Format Reporting</div>
+                <div class="text-muted" style="font-size: 12px;">Filterable material, labor, and cross-project summaries exportable to PDF, Excel, and CSV.</div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -50,7 +50,12 @@
                     <span>System Policies</span>
                 </a>
 
-                <div class="st-nav-section-label mt-2">Access</div>
+                <div class="st-nav-section-label mt-2">Access &amp; Monitoring</div>
+                <a class="st-nav-link @(currentController == "Notifications" ? "active" : "")"
+                   asp-controller="Notifications" asp-action="Index">
+                    <i class="bi bi-bell"></i>
+                    <span>Notifications</span>
+                </a>
                 <a class="st-nav-link @(currentController == "Account" ? "active" : "")"
                    asp-controller="Account" asp-action="Login">
                     <i class="bi bi-box-arrow-in-right"></i>
@@ -109,13 +114,11 @@
                         <i class="bi bi-plus-lg"></i>
                         <span class="d-none d-md-inline">Quick Create</span>
                     </a>
-                    <a class="st-icon-btn" href="#" title="Notifications" aria-label="Notifications">
-                        <i class="bi bi-bell"></i>
-                        <span class="st-badge-count">0</span>
-                    </a>
+                    @await Component.InvokeAsync("NotificationBadge")
                 }
                 else
                 {
+                    @await Component.InvokeAsync("NotificationBadge")
                     <a class="st-btn-primary" asp-controller="Account" asp-action="Login">
                         <i class="bi bi-shield-lock"></i>
                         <span>Sign In</span>

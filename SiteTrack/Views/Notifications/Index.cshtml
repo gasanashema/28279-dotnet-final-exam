@@ -1,0 +1,180 @@
+@model SiteTrack.ViewModels.NotificationsIndexViewModel
+@{
+    ViewData["Title"] = "Notifications & SMTP Logs";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="st-hero-title mb-1">Notifications &amp; Delivery Logs</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Audit trail of system alerts, low-stock warnings, task deadlines, and Gmail SMTP dispatches.
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <span class="st-pill st-pill-primary st-tabular">
+            <i class="bi bi-bell-fill"></i> @Model.UnreadCount Unread
+        </span>
+        <form asp-action="MarkAllAsRead" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="eventType" value="@Model.EventType" />
+            <input type="hidden" name="status" value="@Model.Status" />
+            <button type="submit" class="st-btn-secondary">
+                <i class="bi bi-check2-all"></i> Mark All Read
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Filter Toolbar & Test Dispatch -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="st-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="st-card-title"><i class="bi bi-funnel me-2 text-primary"></i>Filter Logs</h2>
+                <a asp-action="Index" class="text-decoration-none" style="font-size: 12px; color: var(--st-primary);">Reset Filters</a>
+            </div>
+            <form method="get" asp-action="Index" class="row g-3 align-items-end">
+                <div class="col-sm-5">
+                    <label class="form-label fw-semibold" style="font-size: 12px;">Event Type</label>
+                    <select name="eventType" class="form-select">
+                        <option value="">All Events</option>
+                        <option value="OTP" selected="@(Model.EventType == "OTP")">OTP</option>
+                        <option value="LowStock" selected="@(Model.EventType == "LowStock")">LowStock</option>
+                        <option value="TaskDeadline" selected="@(Model.EventType == "TaskDeadline")">TaskDeadline</option>
+                        <option value="System" selected="@(Model.EventType == "System")">System</option>
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label fw-semibold" style="font-size: 12px;">Delivery Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="Sent" selected="@(Model.Status == "Sent")">Sent</option>
+                        <option value="Failed" selected="@(Model.Status == "Failed")">Failed</option>
+                    </select>
+                </div>
+                <div class="col-sm-3">
+                    <button type="submit" class="st-btn-primary w-100 justify-content-center">
+                        <i class="bi bi-search"></i> Apply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="st-card h-100">
+            <h2 class="st-card-title mb-3"><i class="bi bi-envelope-paper me-2 text-primary"></i>Dispatch Test Notification</h2>
+            <form asp-action="SendTest" method="post" class="row g-2">
+                @Html.AntiForgeryToken()
+                <div class="col-sm-7">
+                    <select asp-for="TestUserId" class="form-select" aria-label="Recipient User">
+                        @foreach (var user in Model.AvailableUsers)
+                        {
+                            <option value="@user.Id">@user.FullName (@user.Role)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-5">
+                    <select asp-for="TestChannel" class="form-select" aria-label="Channel">
+                        <option value="System">System Log</option>
+                        <option value="Email">Gmail SMTP</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <input asp-for="TestRecipientEmail" class="form-control" placeholder="Override email (optional, e.g. yourname@gmail.com)" />
+                </div>
+                <div class="col-sm-8">
+                    <input asp-for="TestMessage" class="form-control" placeholder="Notification message..." />
+                </div>
+                <div class="col-sm-4">
+                    <button type="submit" class="st-btn-primary w-100 justify-content-center">
+                        <i class="bi bi-send"></i> Send
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Logs Table -->
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table">
+            <thead>
+                <tr>
+                    <th>State</th>
+                    <th>Event</th>
+                    <th>Recipient</th>
+                    <th>Message</th>
+                    <th>Channel</th>
+                    <th>Status</th>
+                    <th class="text-end">Timestamp (UTC)</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Notifications.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            No notification logs match the selected filters.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Notifications)
+                    {
+                        var statusClass = item.Status == "Sent" ? "st-pill-success" : "st-pill-danger";
+                        var eventClass = item.EventType switch
+                        {
+                            "LowStock" => "st-pill-warning",
+                            "OTP" => "st-pill-primary",
+                            "TaskDeadline" => "st-pill-danger",
+                            _ => "st-pill-primary"
+                        };
+                        <tr class="@(item.IsRead ? "" : "fw-semibold")">
+                            <td>
+                                @if (!item.IsRead)
+                                {
+                                    <span class="st-pill st-pill-primary">Unread</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size: 12px;">Read</span>
+                                }
+                            </td>
+                            <td><span class="st-pill @eventClass">@item.EventType</span></td>
+                            <td>@(item.User?.FullName ?? $"User #{item.UserId}")</td>
+                            <td style="max-width: 360px;">@item.Message</td>
+                            <td><span class="text-muted">@item.Channel</span></td>
+                            <td><span class="st-pill @statusClass">@item.Status</span></td>
+                            <td class="text-end st-tabular" style="font-size: 12px; color: var(--st-text-muted);">
+                                @item.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td class="text-end">
+                                @if (!item.IsRead)
+                                {
+                                    <form asp-action="MarkAsRead" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="eventType" value="@Model.EventType" />
+                                        <input type="hidden" name="status" value="@Model.Status" />
+                                        <button type="submit" class="st-btn-secondary" style="height: 30px; padding: 0 10px; font-size: 12px;">
+                                            <i class="bi bi-check2"></i> Mark Read
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size: 12px;">&mdash;</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

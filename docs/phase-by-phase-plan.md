@@ -9,7 +9,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 ## Progress
 - [x] Phase 1: Git Repo, Solution & Docker/XAMPP Foundation (`v0.2.0`)
 - [x] Phase 2: Domain Models, EF Core DbContext, XAMPP Migration & Seed Data (`v0.3.0`)
-- [ ] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
+- [x] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
 - [ ] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
 - [ ] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
 - [ ] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
@@ -88,7 +88,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Sidebar collapses cleanly into an off-canvas drawer below `992px`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-26: Completed `v0.4.0` — vendored Chart.js/Bootstrap Icons/TTF fonts locally, built `site.css`/`site.js`/`_Layout.cshtml` per `docs/design-patterns.md`, and verified live `Home/Index` (`HTTP 200`, `XAMPP MySQL Connected`).
 
 ---
 

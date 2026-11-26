@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-26
+### Added
+- Added `SmtpOptions`, `IEmailService`, and `MailKitEmailService` for real Gmail SMTP (`smtp.gmail.com:587`) STARTTLS delivery with graceful unconfigured/error handling.
+- Added `INotificationService` and `NotificationService` persisting `OTP`, `LowStock`, `TaskDeadline`, and `System` alerts to `notification_logs`.
+- Built `NotificationsController`, `NotificationsIndexViewModel`, `Views/Notifications/Index.cshtml` (filters, mark-read actions, and test dispatch panel), and `NotificationBadgeViewComponent` wired into `_Layout.cshtml`.
+- Added unit tests in `SiteTrack.Tests/NotificationServiceTests.cs` covering mock email success/failure, notification persistence, unread counts, and SMTP config fallback.
+
 ## [0.4.0] - 2026-11-26
 ### Added
 - Vendored local `Chart.js` (`4.4.7`), `Bootstrap Icons` (`1.11.3`), and `.ttf` fonts into `SiteTrack/wwwroot/lib/` and `SiteTrack/wwwroot/fonts/` with zero external CDN dependencies.

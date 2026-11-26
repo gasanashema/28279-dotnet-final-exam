@@ -1,6 +1,6 @@
 # ASP.NET Core MVC Student Project Guide — Summary & Checklist
 
-Source: [ASP.net_student guide.pdf](file:///d:/Projects/AUCA/Class/Dotnet/final%20exam/ASP.net_student%20guide.pdf)
+Source: [ASP.net_student guide.pdf](file:///d:/Projects/AUCA/Class/Dotnet/FinalExam/ASP.net_student%20guide.pdf)
 
 ---
 

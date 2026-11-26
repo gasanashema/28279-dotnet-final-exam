@@ -3,8 +3,8 @@
 > **Status:** Draft under `/grill-me` review  
 > **Student:** Shema Philbert Gasana (ID: 28279)  
 > **Sources:**  
-> - [ASP.net_student guide.pdf](file:///d:/Projects/AUCA/Class/Dotnet/final%20exam/ASP.net_student%20guide.pdf) (Tech Stack, Architecture & Rubric)  
-> - [28279 - SiteTrack - Project specifications.pdf](file:///d:/Projects/AUCA/Class/Dotnet/final%20exam/28279%20-%20SiteTrack%20-%20Project%20specifications.pdf) (Functional & Domain Requirements; tech stack overridden by Student Guide)
+> - [ASP.net_student guide.pdf](file:///d:/Projects/AUCA/Class/Dotnet/FinalExam/ASP.net_student%20guide.pdf) (Tech Stack, Architecture & Rubric)  
+> - [28279 - SiteTrack - Project specifications.pdf](file:///d:/Projects/AUCA/Class/Dotnet/FinalExam/28279%20-%20SiteTrack%20-%20Project%20specifications.pdf) (Functional & Domain Requirements; tech stack overridden by Student Guide)
 
 ---
 
@@ -22,7 +22,7 @@ SiteTrack Construction Manager helps construction companies manage multiple acti
 - **Framework:** ASP.NET Core MVC (`.NET 10.0`, C#, Razor Views `.cshtml` with Tag Helpers, separate `Models`, `ViewModels`, `Views`, `Controllers`, `Data`, and `Services` folders; `HomeController` default route `{controller=Home}/{action=Index}/{id?}` showing project intro when signed out and Dashboard when signed in; `[DataAnnotations]` directly on entity Models & ViewModels)
 - **Database:** Local **XAMPP MySQL / MariaDB** (`site_track_construction_manager_db`) running on the laptop at port `3306`, accessed from the Docker `.NET 10.0` container via `host.docker.internal:3306` (directly visible in phpMyAdmin for the lecturer)
 - **Data Access:** Entity Framework Core with Pomelo (`Pomelo.EntityFrameworkCore.MySql`) + EF Core migrations & parameterized LINQ queries, configured via `appsettings.json`
-- **UI & Frontend:** Shared `_Layout.cshtml`, Bootstrap 5, **mobile-first responsiveness** across tables/cards/forms, Chart.js analytics, validation feedback (`DataAnnotations` + `ModelState` + `TempData` toast/alerts), and optional PWA/IndexedDB offline entry queue — strictly governed by [docs/design-patterns.md](file:///d:/Projects/AUCA/Class/Dotnet/final%20exam/docs/design-patterns.md) and the `sitetrack-ui-design` skill
+- **UI & Frontend:** Shared `_Layout.cshtml`, Bootstrap 5, **mobile-first responsiveness** across tables/cards/forms, Chart.js analytics, validation feedback (`DataAnnotations` + `ModelState` + `TempData` toast/alerts), and optional PWA/IndexedDB offline entry queue — strictly governed by [docs/design-patterns.md](file:///d:/Projects/AUCA/Class/Dotnet/FinalExam/docs/design-patterns.md) and the `sitetrack-ui-design` skill
 - **Tooling & Runtime:** **Docker-only toolchain** (`docker-compose.yml` / `dotnet.ps1` container for `.NET 10.0`, EF Core, MySQL/MariaDB, tests, and any supporting services) running on port `5000`
 - **Authentication & Authorization:** Cookie-based ASP.NET Core MVC authentication (`Admin`, `SiteManager` roles + **granular permission claims/policies**) + **real Email OTP verification** sent via SMTP (DB-backed expiry & single-use enforcement)
 - **Notifications & Scheduling:** In-process `INotificationService` dispatching real Email OTPs and low-stock/task-deadline alerts via **Gmail SMTP (`smtp.gmail.com:587`)** using `MailKit` (credentials in env vars / git-ignored `appsettings.Development.json`), persisting to `notification_logs`, plus `IHostedService` **automated scheduled reports** & deadline checks
@@ -124,14 +124,14 @@ SiteTrack Construction Manager helps construction companies manage multiple acti
 *(Recorded during `/grill-me`)*
 - Tech stack uses **ASP.NET Core MVC (`.NET 10.0`), C#, Razor Views, and a relational DB** per the Student Guide, overriding the original SRS stack (PostgreSQL / standalone REST API / ActiveMQ-RabbitMQ).
 - **Database & ORM:** Use **MySQL / MariaDB** with **Entity Framework Core (Pomelo)** — matches existing port `3306` MySQL setup and satisfies Student Guide EF Core + parameterized query requirements.
-- **Project & Git Layout:** ASP.NET Core MVC project in `final exam/SiteTrack/` (with optional xUnit test project `final exam/SiteTrack.Tests/`) and Git repository initialized at `final exam/` for clean `versioning-workflow` branching, `VERSION`, `docs/`, and submission isolation.
+- **Project & Git Layout:** ASP.NET Core MVC project in `FinalExam/SiteTrack/` (with optional xUnit test project `FinalExam/SiteTrack.Tests/`) and Git repository initialized at `FinalExam/` for clean `versioning-workflow` branching, `VERSION`, `docs/`, and submission isolation.
 - **Auth & Notifications:** *(Updated by user)* Use Cookie Authentication with **real Email OTP delivery** via SMTP (replacing on-screen OTP simulation) + `INotificationService` writing to `notification_logs`.
 - **Delete Behavior (CRUD):** Implement **soft delete** (`is_deleted` / `deleted_at` via EF Core global query filters) across entities so deleted records are **completely hidden in the UI**, while keeping `material_stock_movements` read-only and enforcing SRS integrity guards.
 - **Email OTP Delivery:** Use **Gmail SMTP (`smtp.gmail.com:587`)** via `MailKit` with App Password loaded from environment variables / git-ignored `appsettings.Development.json` (never committed to Git).
 - **Report Exports:** Support **all three formats — PDF (`QuestPDF`), Excel (`ClosedXML`), and CSV** — exceeding the SRS minimum of two.
 - **Tooling & Environment:** Use **Docker** for the `.NET 10.0` SDK/runtime (`docker-compose.yml` `app` service with `host.docker.internal`), connecting to the laptop's **local XAMPP MySQL / MariaDB** on port `3306` so the database is directly inspectable in phpMyAdmin during the lecture demo.
 - **EF Core & Assets:** Use **Pomelo.EntityFrameworkCore.MySql** (latest stable 9.x/10.x compatible with `net10.0`), vendor **Bootstrap 5, Chart.js, Icons, and QuestPDF fonts** locally in `wwwroot/`, and run scheduled reports via in-process **`BackgroundService`**.
-- **UI Governance:** Strictly follow [docs/design-patterns.md](file:///d:/Projects/AUCA/Class/Dotnet/final%20exam/docs/design-patterns.md) and `.agent/skills/sitetrack-ui-design/SKILL.md` derived from the user's reference mockup.
+- **UI Governance:** Strictly follow [docs/design-patterns.md](file:///d:/Projects/AUCA/Class/Dotnet/FinalExam/docs/design-patterns.md) and `.agent/skills/sitetrack-ui-design/SKILL.md` derived from the user's reference mockup.
 - **Expanded Scope Approved:** Include all 6 suggested enhancements plus Daily Site Reports (with photos), Task Assignment & Deadlines, Material Wastage Tracking (with evidence), Supplier Directory, Material Transfers Between Projects, Multi-Project Comparison, Extended Audit Logs, Granular Permissions, Automated Scheduled Reports, Advanced Analytics/Forecasting, and Offline Data Entry & Sync.
 
 ---

@@ -1,6 +1,6 @@
 # Workspace Agent Customizations (`.agent/`)
 
-This directory holds project-specific AI agent **skills** and **rules** for `SiteTrack` (`final exam`).
+This directory holds project-specific AI agent **skills** and **rules** for `SiteTrack` (`FinalExam`).
 
 ## Adding a New Skill
 

@@ -40,14 +40,14 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 **Target Version:** `v0.2.0` | **Branch:** `feat(foundation)/solution-and-docker-setup`  
 **Goal:** Initialize Git/versioning, scaffold `SiteTrack.sln` (`SiteTrack` MVC + `SiteTrack.Tests` xUnit) inside Docker, install NuGet packages, and verify local XAMPP MySQL connectivity.  
 **Tasks:**
-- Initialize Git repository in `final exam/` with `main` branch, `.gitignore` (`bin/`, `obj/`, `appsettings.Development.json`, `wwwroot/uploads/*`), `VERSION` (`0.1.0`), `docs/CHANGELOG.md`, and `docs/IMPLEMENTATION_PLAN.md`.
+- Initialize Git repository in `FinalExam/` with `main` branch, `.gitignore` (`bin/`, `obj/`, `appsettings.Development.json`, `wwwroot/uploads/*`), `VERSION` (`0.1.0`), `docs/CHANGELOG.md`, and `docs/IMPLEMENTATION_PLAN.md`.
 - Create `SiteTrack.sln`, `SiteTrack` (`dotnet new mvc -n SiteTrack`), and `SiteTrack.Tests` (`dotnet new xunit -n SiteTrack.Tests`) via `.\dotnet.ps1` in Docker.
 - Install NuGet packages: `Pomelo.EntityFrameworkCore.MySql`, `Microsoft.EntityFrameworkCore.Design`, `BCrypt.Net-Next`, `MailKit`, `QuestPDF`, `ClosedXML`.
 - Configure `appsettings.json` (`ConnectionStrings:DefaultConnection` targeting `host.docker.internal:3306`, DB `site_track_construction_manager_db`) and `appsettings.Example.json` (SMTP template).
 - Verify solution builds and starter app responds on port `5000` in Docker.
 
 **Acceptance criteria:**
-- `.\dotnet.ps1 build "final exam/SiteTrack.sln"` and `.\dotnet.ps1 test "final exam/SiteTrack.sln"` pass cleanly.
+- `.\dotnet.ps1 build FinalExam/SiteTrack.sln` and `.\dotnet.ps1 test FinalExam/SiteTrack.sln` pass cleanly.
 - Git repo is clean on `main`, merged from feature branch, and tagged `v0.2.0`.
 
 **Changelog:**
@@ -451,7 +451,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Finalize `VERSION` (`1.0.0`), `docs/CHANGELOG.md`, `docs/IMPLEMENTATION_PLAN.md`, merge to `main`, and tag `v1.0.0`.
 
 **Acceptance criteria:**
-- 100% of automated tests pass in Docker (`.\dotnet.ps1 test "final exam/SiteTrack.sln"`).
+- 100% of automated tests pass in Docker (`.\dotnet.ps1 test FinalExam/SiteTrack.sln`).
 - All 40-mark Student Guide rubric items and SRS functional requirements are verified end-to-end with XAMPP MySQL.
 - `docs/project-report.md` / PDF is complete and concise (3–5 pages).
 

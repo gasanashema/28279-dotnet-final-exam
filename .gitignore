@@ -11,6 +11,7 @@ TestResults/
 # Secrets & local overrides (never commit SMTP passwords or local secrets)
 appsettings.Development.json
 **/appsettings.Development.json
+SiteTrack/App_Data/
 .env
 
 # Runtime user uploads (keep folder structure via .gitkeep)

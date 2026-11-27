@@ -8,7 +8,8 @@ using MimeKit;
 namespace SiteTrack.Services;
 
 /// <summary>
-/// Sends real emails via SMTP (configured for Gmail STARTTLS on port 587) using MailKit with IPv4-first resolution.
+/// Sends real emails via SMTP (configured for Gmail STARTTLS on port 587) using IPv4-first Socket connect
+/// while preserving the SMTP hostname for strict TLS certificate validation.
 /// </summary>
 public class MailKitEmailService : IEmailService
 {
@@ -56,9 +57,27 @@ public class MailKitEmailService : IEmailService
                 ? SecureSocketOptions.SslOnConnect
                 : (_options.EnableSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto);
 
-            // Resolve IPv4 first to avoid Docker container IPv6 connection stall/timeouts.
-            var connectHost = await ResolvePreferredHostAsync(_options.Host, cancellationToken);
-            await client.ConnectAsync(connectHost, _options.Port, secureOption, cancellationToken);
+            // Connect via IPv4 socket to avoid Docker IPv6 timeouts, while keeping _options.Host for SSL cert check.
+            var ipv4Address = await ResolveIPv4AddressAsync(_options.Host, cancellationToken);
+            if (ipv4Address != null)
+            {
+                var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                try
+                {
+                    await socket.ConnectAsync(ipv4Address, _options.Port, cancellationToken);
+                    await client.ConnectAsync(socket, _options.Host, _options.Port, secureOption, cancellationToken);
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            }
+            else
+            {
+                await client.ConnectAsync(_options.Host, _options.Port, secureOption, cancellationToken);
+            }
+
             await client.AuthenticateAsync(_options.Username, _options.Password, cancellationToken);
             var sendRequest = new SmtpSendRequest(message);
             await client.SendAsync(FormatOptions.Default, sendRequest, cancellationToken);
@@ -73,26 +92,21 @@ public class MailKitEmailService : IEmailService
         }
     }
 
-    private static async Task<string> ResolvePreferredHostAsync(string host, CancellationToken cancellationToken)
+    private static async Task<IPAddress?> ResolveIPv4AddressAsync(string host, CancellationToken cancellationToken)
     {
-        if (IPAddress.TryParse(host, out _))
+        if (IPAddress.TryParse(host, out var parsed))
         {
-            return host;
+            return parsed.AddressFamily == AddressFamily.InterNetwork ? parsed : null;
         }
 
         try
         {
             var ipv4 = await Dns.GetHostAddressesAsync(host, AddressFamily.InterNetwork, cancellationToken);
-            if (ipv4.Length > 0)
-            {
-                return ipv4[0].ToString();
-            }
+            return ipv4.FirstOrDefault();
         }
         catch
         {
-            // Fall back to default host resolution if IPv4 lookup fails.
+            return null;
         }
-
-        return host;
     }
 }

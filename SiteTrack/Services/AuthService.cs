@@ -16,7 +16,9 @@ public record CredentialLoginResult(
     bool Success,
     User? User,
     bool EmailDispatched,
-    string? ErrorMessage);
+    string? ErrorMessage,
+    int? NotificationLogId = null,
+    string? DeliveryStatus = null);
 
 public record OtpVerifyResult(
     bool Success,
@@ -95,8 +97,8 @@ public class AuthService : IAuthService
             return new CredentialLoginResult(false, null, false, "Your account is deactivated. Please contact an Administrator.");
         }
 
-        var (dispatched, smtpError) = await IssueAndSendOtpAsync(user, cancellationToken);
-        return new CredentialLoginResult(true, user, dispatched, smtpError);
+        var (dispatched, smtpError, logId, deliveryStatus) = await IssueAndSendOtpAsync(user, cancellationToken);
+        return new CredentialLoginResult(true, user, dispatched, smtpError, logId, deliveryStatus);
     }
 
     public async Task<CredentialLoginResult> ResendOtpAsync(int userId, CancellationToken cancellationToken = default)
@@ -120,8 +122,8 @@ public class AuthService : IAuthService
             return new CredentialLoginResult(false, null, false, "User account is unavailable or deactivated.");
         }
 
-        var (dispatched, smtpError) = await IssueAndSendOtpAsync(user, cancellationToken);
-        return new CredentialLoginResult(true, user, dispatched, smtpError);
+        var (dispatched, smtpError, logId, deliveryStatus) = await IssueAndSendOtpAsync(user, cancellationToken);
+        return new CredentialLoginResult(true, user, dispatched, smtpError, logId, deliveryStatus);
     }
 
     public async Task<OtpVerifyResult> VerifyOtpAsync(
@@ -208,7 +210,7 @@ public class AuthService : IAuthService
         return new ClaimsPrincipal(identity);
     }
 
-    private async Task<(bool Dispatched, string? Error)> IssueAndSendOtpAsync(User user, CancellationToken cancellationToken)
+    private async Task<(bool Dispatched, string? Error, int LogId, string Status)> IssueAndSendOtpAsync(User user, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
@@ -264,9 +266,9 @@ public class AuthService : IAuthService
 
         if (string.Equals(log.Status, "Failed", StringComparison.OrdinalIgnoreCase))
         {
-            return (false, log.Message);
+            return (false, log.Message, log.Id, log.Status);
         }
 
-        return (true, null);
+        return (true, null, log.Id, log.Status);
     }
 }

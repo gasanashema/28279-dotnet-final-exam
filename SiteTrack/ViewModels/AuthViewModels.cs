@@ -25,4 +25,7 @@ public class VerifyOtpViewModel
 
     public string? MaskedEmail { get; set; }
     public string? ReturnUrl { get; set; }
+    public int? NotificationLogId { get; set; }
+    public string DeliveryStatus { get; set; } = "Queued";
+    public string? DeliveryError { get; set; }
 }

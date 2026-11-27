@@ -5,54 +5,110 @@
 }
 
 <div class="container py-5">
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="st-card st-card-accent" style="border-radius: 10px; padding: 28px;">
-            <div class="d-flex align-items-center gap-3 mb-4">
-                <span class="st-icon-badge" style="width: 42px; height: 42px; background: var(--st-ink-brand); color: #FBBF24;">
-                    <i class="bi bi-envelope-check-fill"></i>
-                </span>
-                <div>
-                    <div class="st-eyebrow">Step 2 of 2 &bull; Sent to @Model.MaskedEmail</div>
-                    <h1 class="st-hero-title mb-0" style="font-size: 20px;">Verify One-Time Code</h1>
-                </div>
-            </div>
-
-            <form asp-action="VerifyOtp" method="post" novalidate>
-                @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="ReturnUrl" />
-
-                <div class="mb-3">
-                    <label asp-for="OtpCode" class="form-label fw-semibold"></label>
-                    <input asp-for="OtpCode" class="form-control st-tabular text-center fw-bold"
-                           style="font-size: 20px; letter-spacing: 6px; height: 48px;"
-                           maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" />
-                    <span asp-validation-for="OtpCode" class="text-danger" style="font-size: 12px;"></span>
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="st-card st-card-accent" style="border-radius: 10px; padding: 28px;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="st-icon-badge" style="width: 42px; height: 42px; background: var(--st-ink-brand); color: #FBBF24;">
+                        <i class="bi bi-envelope-check-fill"></i>
+                    </span>
+                    <div>
+                        <div class="st-eyebrow">Step 2 of 2 &bull; Sent to @Model.MaskedEmail</div>
+                        <h1 class="st-hero-title mb-0" style="font-size: 20px;">Verify One-Time Code</h1>
+                    </div>
                 </div>
 
-                <button type="submit" class="st-btn-primary w-100 justify-content-center mb-3" style="height: 42px;">
-                    <i class="bi bi-check2-circle"></i>
-                    <span>Verify &amp; Enter Workspace</span>
-                </button>
-            </form>
+                <!-- Live OTP Email Delivery Status Banner -->
+                <div id="otpStatusBanner"
+                     class="st-alert @(Model.DeliveryStatus == "Failed" ? "st-alert-danger" : (Model.DeliveryStatus == "Sent" ? "st-alert-success" : ""))"
+                     style="@(Model.DeliveryStatus == "Queued" ? "background-color: var(--st-warning-soft); border: 1px solid var(--st-warning-border); color: var(--st-warning-text);" : "")"
+                     role="status">
+                    @if (Model.DeliveryStatus == "Failed")
+                    {
+                        <span><i class="bi bi-exclamation-triangle-fill me-2"></i>Failed to send OTP email: @Model.DeliveryError</span>
+                    }
+                    else if (Model.DeliveryStatus == "Sent")
+                    {
+                        <span><i class="bi bi-check-circle-fill me-2"></i>Verification code delivered to @Model.MaskedEmail.</span>
+                    }
+                    else
+                    {
+                        <span><i class="bi bi-hourglass-split me-2"></i>Sending verification code to @Model.MaskedEmail...</span>
+                    }
+                </div>
 
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--st-border-soft) !important;">
-                <form asp-action="ResendOtp" method="post" class="d-inline">
+                <form asp-action="VerifyOtp" method="post" novalidate>
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-                    <button type="submit" class="st-btn-secondary" style="height: 34px; font-size: 12.5px;">
-                        <i class="bi bi-arrow-clockwise"></i> Resend OTP
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label asp-for="OtpCode" class="form-label fw-semibold"></label>
+                        <input asp-for="OtpCode" class="form-control st-tabular text-center fw-bold"
+                               style="font-size: 20px; letter-spacing: 6px; height: 48px;"
+                               maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" />
+                        <span asp-validation-for="OtpCode" class="text-danger" style="font-size: 12px;"></span>
+                    </div>
+
+                    <button type="submit" class="st-btn-primary w-100 justify-content-center mb-3" style="height: 42px;">
+                        <i class="bi bi-check2-circle"></i>
+                        <span>Verify &amp; Enter Workspace</span>
                     </button>
                 </form>
-                <a asp-action="Login" class="text-decoration-none" style="font-size: 12.5px; color: var(--st-text-muted);">
-                    Use another account
-                </a>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--st-border-soft) !important;">
+                    <form asp-action="ResendOtp" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <button type="submit" class="st-btn-secondary" style="height: 34px; font-size: 12.5px;">
+                            <i class="bi bi-arrow-clockwise"></i> Resend OTP
+                        </button>
+                    </form>
+                    <a asp-action="Login" class="text-decoration-none" style="font-size: 12.5px; color: var(--st-text-muted);">
+                        Use another account
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 </div>
-</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    @if (Model.DeliveryStatus == "Queued")
+    {
+        <script>
+            (function () {
+                const banner = document.getElementById('otpStatusBanner');
+                if (!banner) return;
+                let attempts = 0;
+                const timer = setInterval(async () => {
+                    attempts++;
+                    try {
+                        const res = await fetch('@Url.Action("OtpDeliveryStatus", "Account")', { cache: 'no-store' });
+                        if (!res.ok) { clearInterval(timer); return; }
+                        const data = await res.json();
+                        if (data.status === 'Sent') {
+                            clearInterval(timer);
+                            banner.className = 'st-alert st-alert-success';
+                            banner.removeAttribute('style');
+                            banner.innerHTML = '<span><i class="bi bi-check-circle-fill me-2"></i>Verification code delivered to @Model.MaskedEmail.</span>';
+                        } else if (data.status === 'Failed') {
+                            clearInterval(timer);
+                            banner.className = 'st-alert st-alert-danger';
+                            banner.removeAttribute('style');
+                            const errSpan = document.createElement('span');
+                            errSpan.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
+                            errSpan.appendChild(document.createTextNode('Failed to send OTP email: ' + (data.error || 'Unknown SMTP error.')));
+                            banner.innerHTML = '';
+                            banner.appendChild(errSpan);
+                        } else if (attempts >= 15) {
+                            clearInterval(timer);
+                        }
+                    } catch {
+                        clearInterval(timer);
+                    }
+                }, 1000);
+            })();
+        </script>
+    }
 }

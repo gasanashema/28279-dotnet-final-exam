@@ -5,6 +5,12 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.5] - 2026-11-27
+### Fixed
+- Fixed `MailKitEmailService` TLS certificate hostname mismatch by connecting an IPv4 `Socket` directly and passing `smtp.gmail.com` to `SmtpClient.ConnectAsync(Socket, host, port, ...)`.
+- Added live OTP delivery status banner and `/Account/OtpDeliveryStatus` polling on `VerifyOtp` so any background SMTP failure displays immediately on screen.
+- Persisted ASP.NET Core DataProtection keys under git-ignored `SiteTrack/App_Data/DataProtectionKeys` to prevent antiforgery token decryption errors across Docker restarts.
+
 ## [0.6.4] - 2026-11-27
 ### Changed
 - Redesigned UI tokens, `sitetrack-ui-design` skill, `docs/design-patterns.md`, and all Razor views onto a flat, gradient-free **Industrial Construction** palette (warm concrete `#F6F5F2`, structural charcoal `#1C2430`, construction safety amber `#D97706`, crisp `1px solid #E2E0D8` borders).

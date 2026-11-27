@@ -70,6 +70,21 @@
                     <span>Projects</span>
                 </a>
 
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
+                {
+                    <div class="st-nav-section-label mt-2">Catalog</div>
+                    <a class="st-nav-link @(currentController == "MaterialCategories" ? "active" : "")"
+                       asp-controller="MaterialCategories" asp-action="Index">
+                        <i class="bi bi-tags-fill"></i>
+                        <span>Categories</span>
+                    </a>
+                    <a class="st-nav-link @(currentController == "Materials" ? "active" : "")"
+                       asp-controller="Materials" asp-action="Index">
+                        <i class="bi bi-boxes"></i>
+                        <span>Materials</span>
+                    </a>
+                }
+
                 @if (User.IsInRole("Admin"))
                 {
                     <div class="st-nav-section-label mt-2">Administration</div>

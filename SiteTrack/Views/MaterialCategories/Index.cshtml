@@ -1,0 +1,89 @@
+@model SiteTrack.ViewModels.MaterialCategoryIndexViewModel
+@{
+    ViewData["Title"] = "Material Categories";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Material Catalog</div>
+        <h1 class="st-hero-title mb-1">Material Categories</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Group construction materials (cement, steel, plumbing, aggregates) for structured stock reporting.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Materials" asp-action="Index" class="st-btn-secondary">
+            <i class="bi bi-boxes"></i> Materials Catalog
+        </a>
+        <a asp-action="Create" class="st-btn-primary">
+            <i class="bi bi-plus-circle-fill"></i> New Category
+        </a>
+    </div>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Category Name or Description</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search material categories..." />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th class="text-end">Linked Materials</th>
+                    <th class="text-end">Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Categories.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No material categories found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@cat.CategoryName</td>
+                            <td class="text-muted" style="font-size: 12.5px;">@(cat.Description ?? "—")</td>
+                            <td class="text-end st-tabular">
+                                <span class="st-pill st-pill-dark">@cat.MaterialsCount</span>
+                            </td>
+                            <td class="text-end st-tabular text-muted" style="font-size: 12px;">
+                                @cat.CreatedAt.ToString("yyyy-MM-dd")
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-controller="Materials" asp-action="Index" asp-route-categoryId="@cat.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        Materials
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@cat.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@cat.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px; color: var(--st-danger); border-color: var(--st-danger-border);">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

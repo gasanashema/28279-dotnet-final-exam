@@ -1,0 +1,43 @@
+@model SiteTrack.ViewModels.MaterialDeleteViewModel
+@{
+    ViewData["Title"] = $"Delete {Model.Material.MaterialName}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Construction Material?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.Material.MaterialName</div>
+        <div class="text-muted" style="font-size: 12.5px;">
+            @Model.CategoryName &bull; @Model.Material.Unit &bull; Reference Price: @Model.Material.CurrentPrice.ToString("N0") RWF
+        </div>
+    </div>
+
+    @if (Model.HasActiveReferences)
+    {
+        <div class="st-alert st-alert-danger mb-4">
+            <strong>Deletion Blocked:</strong> This material is referenced by
+            <strong class="st-tabular">@Model.PurchasesCount</strong> purchase record(s) and
+            <strong class="st-tabular">@Model.UsagesCount</strong> usage log(s).
+            Consider marking this material as <strong>Inactive</strong> instead of deleting it.
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Details" asp-route-id="@Model.Material.Id" class="st-btn-secondary">Material Details</a>
+            <a asp-action="Index" class="st-btn-primary">Back to Materials</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+            This material will be soft-deleted and removed from active catalog selections while preserving audit logs.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Material.Id" method="post" class="d-flex justify-content-end gap-2">
+            @Html.AntiForgeryToken()
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+                <i class="bi bi-trash"></i> Confirm Delete
+            </button>
+        </form>
+    }
+</div>

@@ -5,6 +5,14 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-11-27
+### Added
+- `Controllers/MaterialCategoriesController.cs` and `Views/MaterialCategories/` (`Index`, `Create`, `Edit`, `Delete`) with duplicate-name validation and referential integrity guard blocking deletion when active materials are linked.
+- `Controllers/MaterialsController.cs` and `Views/Materials/` (`Index`, `Details`, `Create`, `Edit`, `Delete`, plus `ToggleStatus`) filterable by category, status, and search term, guarded by `[RequirePermission(PermissionCatalog.CanManageCatalog)]`, blocking deletion when active purchases or usage logs exist.
+- `ViewModels/CatalogViewModels.cs` enforcing positive `CurrentPrice` validation and structured site stock balance display.
+- Sidebar **Catalog** links (`Categories`, `Materials`) in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/CatalogTests.cs` covering positive `CurrentPrice` rules, category/material delete guards, soft-delete hiding, status toggles, and category filtering.
+
 ## [0.9.0] - 2026-11-27
 ### Added
 - `Services/ProjectScopeService.cs` (`IProjectScopeService`, `ProjectScopeService`) restricting Site Managers to active `project_managers` assignments while giving Admins full project visibility.

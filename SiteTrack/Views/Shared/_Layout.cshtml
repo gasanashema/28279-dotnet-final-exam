@@ -92,6 +92,14 @@
                         <span>Material Usage</span>
                     </a>
                 }
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanTransferMaterials"))
+                {
+                    <a class="st-nav-link @(currentController == "MaterialTransfers" ? "active" : "")"
+                       asp-controller="MaterialTransfers" asp-action="Index">
+                        <i class="bi bi-truck-flatbed"></i>
+                        <span>Material Transfers</span>
+                    </a>
+                }
                 <a class="st-nav-link @(currentController == "StockMovements" ? "active" : "")"
                    asp-controller="StockMovements" asp-action="Index">
                     <i class="bi bi-arrow-left-right"></i>

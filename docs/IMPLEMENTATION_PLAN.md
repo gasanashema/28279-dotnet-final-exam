@@ -19,7 +19,7 @@
 - [x] `v0.12.0` — Material Purchases & Weighted Average Unit Price Engine
 - [x] `v0.13.0` — Real-Time Project Stock, Low-Stock Alerts & Adjustments
 - [x] `v0.14.0` — Daily Material Usage & Read-Only Stock Audit Trail
-- [ ] `v0.15.0` — Inter-Project Material Transfers
+- [x] `v0.15.0` — Inter-Project Material Transfers
 - [ ] `v0.16.0` — Material Wastage Tracking with Supporting Evidence
 - [ ] `v0.17.0` — Worker Types & Site Workers (*Umubyizi*) CRUD
 - [ ] `v0.18.0` — Worker Attendance & Bulk Daily Attendance Sheet

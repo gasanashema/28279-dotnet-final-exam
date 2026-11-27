@@ -1,0 +1,92 @@
+@model SiteTrack.ViewModels.MaterialTransfersIndexViewModel
+@{
+    ViewData["Title"] = "Inter-Project Material Transfers";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Inventory Engine</div>
+        <h1 class="st-hero-title mb-1">Inter-Project Material Transfers</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Move stock atomically between active construction sites with paired TRANSFER_OUT and TRANSFER_IN audit entries.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="st-btn-primary">
+        <i class="bi bi-arrow-left-right"></i> New Transfer
+    </a>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Project (Source or Destination)</label>
+            <select name="projectId" class="form-select">
+                <option value="">All Accessible Sites</option>
+                @foreach (var p in Model.Projects)
+                {
+                    <option value="@p.Id" selected="@(Model.ProjectId == p.Id)">@p.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Material, Project, or Notes</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search material or site..." />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">From</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">To</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Material</th>
+                    <th>From (Source)</th>
+                    <th>To (Destination)</th>
+                    <th class="text-end">Quantity</th>
+                    <th class="text-end">Valuation (RWF)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Transfers.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No inter-project transfers match your filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var t in Model.Transfers)
+                    {
+                        <tr>
+                            <td class="st-tabular" style="font-size: 12px;">@t.TransferDate.ToString("yyyy-MM-dd")</td>
+                            <td class="fw-semibold">@t.MaterialName</td>
+                            <td><span class="st-pill st-pill-warning">@t.SourceProjectName</span></td>
+                            <td><span class="st-pill st-pill-success">@t.DestinationProjectName</span></td>
+                            <td class="text-end st-tabular">@t.Quantity.ToString("N2") @t.Unit</td>
+                            <td class="text-end st-tabular fw-semibold">@t.TotalValue.ToString("N0")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@t.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">View</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

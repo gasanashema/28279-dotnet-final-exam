@@ -16,7 +16,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
 - [x] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
 - [x] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
-- [ ] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
+- [x] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
 - [ ] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
 - [ ] Phase 12: Real-Time Project Stock, Low-Stock Alerts & Adjustments (`v0.13.0`)
 - [ ] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
@@ -213,7 +213,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Authorized users can manage suppliers and inspect supplier details cleanly in desktop and mobile views.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.11.0` — `SuppliersController`, `[RequirePermission(CanManageSuppliers)]`, supplier purchase history summary, search/status filters, views, and 40/40 passing tests.
 
 ---
 

@@ -20,7 +20,7 @@
 - [x] `v0.13.0` — Real-Time Project Stock, Low-Stock Alerts & Adjustments
 - [x] `v0.14.0` — Daily Material Usage & Read-Only Stock Audit Trail
 - [x] `v0.15.0` — Inter-Project Material Transfers
-- [ ] `v0.16.0` — Material Wastage Tracking with Supporting Evidence
+- [x] `v0.16.0` — Material Wastage Tracking with Supporting Evidence
 - [ ] `v0.17.0` — Worker Types & Site Workers (*Umubyizi*) CRUD
 - [ ] `v0.18.0` — Worker Attendance & Bulk Daily Attendance Sheet
 - [ ] `v0.19.0` — Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement

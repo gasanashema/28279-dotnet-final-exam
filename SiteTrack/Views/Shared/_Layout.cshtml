@@ -70,9 +70,14 @@
                     <span>Projects</span>
                 </a>
 
+                <div class="st-nav-section-label mt-2">Inventory</div>
+                <a class="st-nav-link @(currentController == "ProjectStock" ? "active" : "")"
+                   asp-controller="ProjectStock" asp-action="Index">
+                    <i class="bi bi-clipboard2-data-fill"></i>
+                    <span>Project Stock</span>
+                </a>
                 @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanRecordPurchases"))
                 {
-                    <div class="st-nav-section-label mt-2">Inventory</div>
                     <a class="st-nav-link @(currentController == "MaterialPurchases" ? "active" : "")"
                        asp-controller="MaterialPurchases" asp-action="Index">
                         <i class="bi bi-cart-plus-fill"></i>

@@ -1,0 +1,51 @@
+@model SiteTrack.ViewModels.AdjustStockViewModel
+@{
+    ViewData["Title"] = "Adjust Stock Count";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Inventory Audit</div>
+        <h1 class="st-hero-title mb-0">Physical Stock Adjustment</h1>
+    </div>
+    <a asp-action="Index" class="st-btn-secondary">Back to Project Stock</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 680px;">
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.MaterialName &bull; @Model.ProjectName</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            Current Available: @Model.CurrentQuantity.ToString("N2") @Model.Unit &bull; Avg Price: @Model.AverageUnitPrice.ToString("N2") RWF
+        </div>
+    </div>
+
+    <form asp-action="AdjustStock" asp-route-id="@Model.StockId" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="StockId" />
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="mb-3">
+            <label asp-for="QuantityDelta" class="form-label fw-semibold"></label>
+            <input asp-for="QuantityDelta" class="form-control st-tabular" type="number" step="0.01" placeholder="e.g., -5 for shrinkage, +10 for physical recount" />
+            <div class="form-text">Resulting quantity must stay non-negative (&ge; 0).</div>
+            <span asp-validation-for="QuantityDelta" class="text-danger" style="font-size: 12px;"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Reason" class="form-label fw-semibold"></label>
+            <textarea asp-for="Reason" rows="3" class="form-control" placeholder="State physical stock recount reference or variance explanation..."></textarea>
+            <span asp-validation-for="Reason" class="text-danger" style="font-size: 12px;"></span>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Apply Adjustment
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

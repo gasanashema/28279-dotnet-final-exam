@@ -1,0 +1,126 @@
+@model SiteTrack.ViewModels.BulkAttendanceSheetViewModel
+@{
+    ViewData["Title"] = "Bulk Daily Attendance Sheet";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Labor &amp; Payroll</div>
+        <h1 class="st-hero-title mb-1">Bulk Daily Attendance Sheet</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Mark attendance across all active site workers (Umubyizi) for one project and date in a single submission.
+        </p>
+    </div>
+
+    <a asp-action="Index" class="st-btn-secondary">Back to Attendance Log</a>
+</div>
+
+<!-- Sheet Target Selector (GET reload) -->
+<div class="st-card mb-4">
+    <form method="get" asp-action="BulkMark" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Construction Project</label>
+            <select name="projectId" class="form-select">
+                @foreach (var p in Model.Projects)
+                {
+                    <option value="@p.Id" selected="@(Model.ProjectId == p.Id)">@p.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Work Date</label>
+            <input type="date" name="workDate" value="@Model.WorkDate.ToString("yyyy-MM-dd")" class="form-control st-tabular" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="st-btn-dark w-100 justify-content-center">Load Sheet</button>
+        </div>
+    </form>
+</div>
+
+<form asp-action="BulkMark" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ProjectId" />
+    <input type="hidden" asp-for="WorkDate" value="@Model.WorkDate.ToString("yyyy-MM-dd")" />
+
+    <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+    <div class="st-table-card mb-4">
+        <div class="px-3 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--st-border) !important;">
+            <h2 class="st-card-title mb-0">Active Workers Roster (@Model.Rows.Count)</h2>
+            <span class="st-pill st-pill-info st-tabular">Date: @Model.WorkDate.ToString("yyyy-MM-dd")</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table st-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 48px;">Mark</th>
+                        <th>Worker</th>
+                        <th>Trade</th>
+                        <th class="text-end">Daily Rate</th>
+                        <th style="width: 170px;">Status</th>
+                        <th>Work Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No active workers registered yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @for (var i = 0; i < Model.Rows.Count; i++)
+                        {
+                            var row = Model.Rows[i];
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="Rows[@i].WorkerId" value="@row.WorkerId" />
+                                    @if (row.AlreadyMarked)
+                                    {
+                                        <span class="st-pill st-pill-success" title="Already recorded">@row.ExistingStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <input type="checkbox" class="form-check-input" name="Rows[@i].Selected" value="true" checked="@row.Selected" />
+                                    }
+                                </td>
+                                <td class="fw-semibold">@row.FullName</td>
+                                <td><span class="st-pill st-pill-info">@row.WorkerTypeName</span></td>
+                                <td class="text-end st-tabular">@row.DailyRate.ToString("N0") RWF</td>
+                                <td>
+                                    @if (row.AlreadyMarked)
+                                    {
+                                        <span class="text-muted" style="font-size: 12px;">Already recorded</span>
+                                    }
+                                    else
+                                    {
+                                        <select name="Rows[@i].AttendanceStatus" class="form-select form-select-sm">
+                                            <option value="Present" selected="@(row.AttendanceStatus == "Present")">Present</option>
+                                            <option value="Half-Day" selected="@(row.AttendanceStatus == "Half-Day")">Half-Day</option>
+                                            <option value="Absent" selected="@(row.AttendanceStatus == "Absent")">Absent</option>
+                                        </select>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!row.AlreadyMarked)
+                                    {
+                                        <input type="text" name="Rows[@i].WorkDescription" value="@row.WorkDescription" class="form-control form-control-sm" placeholder="Optional site assignment note..." />
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+        <button type="submit" class="st-btn-primary">
+            <i class="bi bi-check2-all"></i> Submit Bulk Attendance
+        </button>
+    </div>
+</form>

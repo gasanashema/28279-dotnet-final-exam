@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-11-27
+### Added
+- `Services/LaborService.cs` (`ILaborService`, `LaborService`) enforcing `SiteWorker.Status == Active`, `(ProjectId, WorkerId, WorkDate)` uniqueness, linked-payment protection on delete/edit, and transactional `BulkMarkAttendanceAsync`.
+- `Controllers/WorkerAttendanceController.cs`, `ViewModels/AttendanceViewModels.cs`, and flat construction UI views in `Views/WorkerAttendance/` (`Index` filterable by project, worker, date, and status; `Create`; `Edit`; `Delete`; and `BulkMark` Daily Attendance Sheet), scoped to assigned sites via `IProjectScopeService`.
+- Sidebar links (**Worker Attendance**, **Bulk Attendance Sheet**) in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/WorkerAttendanceTests.cs` covering inactive-worker rejection, duplicate per-project-per-day rejection, bulk sheet persistence, and Site Manager project isolation.
+
 ## [0.17.0] - 2026-11-27
 ### Added
 - `Controllers/WorkerTypesController.cs` and `Views/WorkerTypes/` (`Index`, `Create`, `Edit`, `Delete`), gated by `[RequirePermission(PermissionCatalog.CanManageCatalog)]`, preventing deletion while active site workers remain assigned.

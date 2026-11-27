@@ -17,7 +17,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
 - [x] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
 - [x] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
-- [ ] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
+- [x] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
 - [ ] Phase 12: Real-Time Project Stock, Low-Stock Alerts & Adjustments (`v0.13.0`)
 - [ ] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
 - [ ] Phase 14: Inter-Project Material Transfers (`v0.15.0`)
@@ -230,7 +230,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Recording a purchase updates `project_material_stock.quantity_available` and `average_unit_price` and creates a matching `IN` movement in `material_stock_movements`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.12.0` — `IInventoryService` (`RecordPurchaseAsync`, weighted average pricing, safe Edit/Delete reversal guards), `MaterialPurchasesController`, `[RequirePermission(CanRecordPurchases)]`, views, and 43/43 passing tests.
 
 ---
 

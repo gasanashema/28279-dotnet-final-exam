@@ -20,7 +20,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
 - [x] Phase 12: Real-Time Project Stock, Low-Stock Alerts & Adjustments (`v0.13.0`)
 - [x] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
-- [ ] Phase 14: Inter-Project Material Transfers (`v0.15.0`)
+- [x] Phase 14: Inter-Project Material Transfers (`v0.15.0`)
 - [ ] Phase 15: Material Wastage Tracking with Supporting Evidence (`v0.16.0`)
 - [ ] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
 - [ ] Phase 17: Worker Attendance & Bulk Daily Attendance Sheet (`v0.18.0`)
@@ -282,7 +282,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Completing a transfer decreases source stock, increases destination stock, and writes both `TRANSFER_OUT` and `TRANSFER_IN` audit movements.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.15.0` — atomic `TransferMaterialAsync` with paired `TRANSFER_OUT` / `TRANSFER_IN` audit rows, `MaterialTransfersController`, `[RequirePermission(CanTransferMaterials)]`, views, and 53/53 passing tests.
 
 ---
 

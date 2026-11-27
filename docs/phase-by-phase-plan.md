@@ -22,7 +22,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
 - [x] Phase 14: Inter-Project Material Transfers (`v0.15.0`)
 - [x] Phase 15: Material Wastage Tracking with Supporting Evidence (`v0.16.0`)
-- [ ] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
+- [x] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
 - [ ] Phase 17: Worker Attendance & Bulk Daily Attendance Sheet (`v0.18.0`)
 - [ ] Phase 18: Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement (`v0.19.0`)
 - [ ] Phase 19: Site Activities & Daily Site Reports with Photo Evidence (`v0.20.0`)
@@ -316,7 +316,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Inactive workers remain toggleable and soft-deleted workers are hidden everywhere in the UI.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.17.0` — `WorkerTypesController` with linked-worker delete protection, `SiteWorkersController` with JS/server `DailyRate` prefill and override, status toggling, views, and 61/61 passing tests.
 
 ---
 

@@ -1,0 +1,42 @@
+@model SiteTrack.ViewModels.MaterialPurchaseDeleteViewModel
+@{
+    ViewData["Title"] = $"Delete Purchase #{Model.Purchase.Id}";
+}
+
+<div class="st-card" style="max-width: 640px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Purchase Reversal</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Reverse &amp; Delete Purchase #@Model.Purchase.Id?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.MaterialName &bull; @Model.ProjectName</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            Supplier: @Model.Purchase.SupplierName &bull; Qty: @Model.Purchase.Quantity.ToString("N2") @Model.Unit &bull; Total: @Model.Purchase.TotalPrice.ToString("N0") RWF
+        </div>
+    </div>
+
+    @if (!Model.CanReverseSafely)
+    {
+        <div class="st-alert st-alert-danger mb-4">
+            <strong>Reversal Blocked:</strong> Reversing <strong class="st-tabular">@Model.Purchase.Quantity.ToString("N2") @Model.Unit</strong>
+            would drop site stock below zero (current available: <strong class="st-tabular">@Model.CurrentStockQuantity.ToString("N2") @Model.Unit</strong>).
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Details" asp-route-id="@Model.Purchase.Id" class="st-btn-primary">Back to Purchase</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+            Confirming deducts <strong class="st-tabular">@Model.Purchase.Quantity.ToString("N2") @Model.Unit</strong> from available project stock,
+            recalculates weighted average price, writes an adjustment ledger row, and soft-deletes this purchase.
+        </p>
+
+        <form asp-action="Delete" asp-route-id="@Model.Purchase.Id" method="post" class="d-flex justify-content-end gap-2">
+            @Html.AntiForgeryToken()
+            <a asp-action="Details" asp-route-id="@Model.Purchase.Id" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+                <i class="bi bi-trash"></i> Reverse &amp; Delete
+            </button>
+        </form>
+    }
+</div>

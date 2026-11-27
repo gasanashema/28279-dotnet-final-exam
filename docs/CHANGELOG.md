@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-11-27
+### Added
+- `Services/InventoryService.cs` (`IInventoryService`, `InventoryService`) providing atomic database transactions for `RecordPurchaseAsync`, `UpdatePurchaseAsync`, and `DeletePurchaseAsync`: automatically upserting `project_material_stock`, recalculating weighted average unit prices across unit-price variations, inserting `IN` / reversal `ADJUSTMENT` rows in `material_stock_movements`, and blocking reversals/edits that would drive stock negative.
+- `Controllers/MaterialPurchasesController.cs` and `ViewModels/PurchaseViewModels.cs` (`Index` with project/search/date-range filters, `Details`, `Create`, `Edit`, `Delete`), protected by `[RequirePermission(PermissionCatalog.CanRecordPurchases)]` and scoped per assigned project via `IProjectScopeService`.
+- Flat industrial construction UI views in `Views/MaterialPurchases/` (`Index`, `Details`, `Create`, `Edit`, `Delete`) and sidebar **Material Purchases** link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/InventoryPurchaseTests.cs` verifying weighted average price recalculation across multiple unit prices, non-negative reversal guards, and strict Site Manager project scoping.
+
 ## [0.11.0] - 2026-11-27
 ### Added
 - `Controllers/SuppliersController.cs` and `ViewModels/SupplierViewModels.cs` implementing `Index` (search + status filters + order totals), `Details` (contact sheet + purchase history summary), `Create`, `Edit`, `ToggleStatus`, and `Delete` (soft delete with audit logging), guarded by `[RequirePermission(PermissionCatalog.CanManageSuppliers)]`.

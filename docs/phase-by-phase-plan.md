@@ -15,7 +15,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
 - [x] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
 - [x] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
-- [ ] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
+- [x] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
 - [ ] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
 - [ ] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
 - [ ] Phase 12: Real-Time Project Stock, Low-Stock Alerts & Adjustments (`v0.13.0`)
@@ -197,7 +197,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Linked categories/materials show a friendly error message when deletion is attempted.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.10.0` — `MaterialCategoriesController`, `MaterialsController`, `[RequirePermission(CanManageCatalog)]`, positive price & delete integrity guards, Catalog views, and 37/37 passing tests.
 
 ---
 

@@ -100,6 +100,14 @@
                         <span>Material Transfers</span>
                     </a>
                 }
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanLogWastage"))
+                {
+                    <a class="st-nav-link @(currentController == "MaterialWastage" ? "active" : "")"
+                       asp-controller="MaterialWastage" asp-action="Index">
+                        <i class="bi bi-exclamation-diamond-fill"></i>
+                        <span>Material Wastage</span>
+                    </a>
+                }
                 <a class="st-nav-link @(currentController == "StockMovements" ? "active" : "")"
                    asp-controller="StockMovements" asp-action="Index">
                     <i class="bi bi-arrow-left-right"></i>

@@ -5,6 +5,14 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-11-27
+### Added
+- `Services/FileUploadService.cs` (`IFileUploadService`, `FileUploadService`) validating upload extensions (`.jpg`, `.jpeg`, `.png`, `.webp`, `.pdf`) and 5 MB max file size, saving evidence securely under `wwwroot/uploads/wastage/`.
+- Extended `IInventoryService` / `InventoryService` with `RecordWastageAsync` and `DeleteWastageAsync` enforcing `QuantityWasted <= QuantityAvailable`, deducting stock at weighted average cost, writing `WASTAGE` / reversal `ADJUSTMENT` movements, and running low-stock notifications.
+- `Controllers/MaterialWastageController.cs`, `ViewModels/WastageViewModels.cs`, and flat construction UI views in `Views/MaterialWastage/` (`Index`, `Details` with image/PDF evidence display, `Create` with multipart upload, `Delete` reversal confirmation), gated by `[RequirePermission(PermissionCatalog.CanLogWastage)]` and project-scoped via `IProjectScopeService`.
+- Sidebar **Material Wastage** link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/MaterialWastageTests.cs` validating file upload constraints, over-stock wastage rejection, `WASTAGE` stock deduction and reversal, and Site Manager scoping.
+
 ## [0.15.0] - 2026-11-27
 ### Added
 - Extended `IInventoryService` / `InventoryService` with atomic `TransferMaterialAsync`: rejects `SourceProjectId == DestinationProjectId` and insufficient source stock, deducts source `ProjectMaterialStock`, upserts destination stock with weighted average unit price recalculation, emits paired `TRANSFER_OUT` and `TRANSFER_IN` movements in `material_stock_movements`, records `AuditLogs`, and triggers source low-stock notifications.

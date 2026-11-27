@@ -28,6 +28,14 @@ public record TransferInput(
     DateTime TransferDate,
     string? Notes);
 
+public record WastageInput(
+    int ProjectId,
+    int MaterialId,
+    decimal QuantityWasted,
+    DateTime WastageDate,
+    string Reason,
+    string? EvidenceFilePath);
+
 public record InventoryOperationResult(
     bool Success,
     string? ErrorMessage = null,
@@ -82,6 +90,16 @@ public interface IInventoryService
 
     Task<InventoryOperationResult> TransferMaterialAsync(
         TransferInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> RecordWastageAsync(
+        WastageInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> DeleteWastageAsync(
+        int wastageId,
         int actorUserId,
         CancellationToken cancellationToken = default);
 }
@@ -1194,6 +1212,190 @@ public class InventoryService : IInventoryService
                 cancellationToken);
 
             return new InventoryOperationResult(true, EntityId: transfer.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> RecordWastageAsync(
+        WastageInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (input.QuantityWasted <= 0m)
+        {
+            return new InventoryOperationResult(false, "Wasted quantity must be greater than zero.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Reason))
+        {
+            return new InventoryOperationResult(false, "Reason for wastage is required.");
+        }
+
+        var stock = await _context.ProjectMaterialStocks
+            .FirstOrDefaultAsync(s => s.ProjectId == input.ProjectId && s.MaterialId == input.MaterialId, cancellationToken);
+
+        var available = stock?.QuantityAvailable ?? 0m;
+        if (stock == null || available < input.QuantityWasted)
+        {
+            return new InventoryOperationResult(
+                false,
+                $"Insufficient project stock. Available quantity is {available:N2}, requested wastage is {input.QuantityWasted:N2}.");
+        }
+
+        var unitPrice = stock.AverageUnitPrice;
+        var lossValue = Math.Round(input.QuantityWasted * unitPrice, 2, MidpointRounding.AwayFromZero);
+        var trimmedReason = input.Reason.Trim();
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var wastage = new MaterialWastage
+            {
+                ProjectId = input.ProjectId,
+                MaterialId = input.MaterialId,
+                QuantityWasted = input.QuantityWasted,
+                Reason = trimmedReason,
+                WastageDate = input.WastageDate.Date,
+                EvidenceFilePath = input.EvidenceFilePath,
+                RecordedById = actorUserId
+            };
+
+            _context.MaterialWastages.Add(wastage);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            stock.QuantityAvailable -= input.QuantityWasted;
+
+            _context.MaterialStockMovements.Add(new MaterialStockMovement
+            {
+                ProjectId = input.ProjectId,
+                MaterialId = input.MaterialId,
+                MovementType = "WASTAGE",
+                Quantity = input.QuantityWasted,
+                UnitPrice = unitPrice,
+                TotalPrice = lossValue,
+                MovementDate = input.WastageDate.Date,
+                Description = trimmedReason,
+                ReferenceType = "wastage",
+                ReferenceId = wastage.Id,
+                RecordedById = actorUserId
+            });
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "Create",
+                "MaterialWastage",
+                wastage.Id,
+                $"Logged wastage #{wastage.Id} (Qty: {input.QuantityWasted:N2}, Loss: {lossValue:N2}) on project #{input.ProjectId}.",
+                cancellationToken);
+
+            await CheckAndNotifyLowStockAsync(
+                stock.ProjectId,
+                stock.MaterialId,
+                stock.QuantityAvailable,
+                stock.MinimumQuantity,
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: wastage.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> DeleteWastageAsync(
+        int wastageId,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var wastage = await _context.MaterialWastages
+            .FirstOrDefaultAsync(w => w.Id == wastageId, cancellationToken);
+        if (wastage == null)
+        {
+            return new InventoryOperationResult(false, "Wastage record not found.");
+        }
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var stock = await _context.ProjectMaterialStocks
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(s => s.ProjectId == wastage.ProjectId && s.MaterialId == wastage.MaterialId, cancellationToken);
+
+            var unitPrice = stock?.AverageUnitPrice ?? 0m;
+            var lossValue = Math.Round(wastage.QuantityWasted * unitPrice, 2, MidpointRounding.AwayFromZero);
+
+            if (stock != null)
+            {
+                if (stock.IsDeleted)
+                {
+                    stock.IsDeleted = false;
+                    stock.DeletedAt = null;
+                    stock.DeletedById = null;
+                }
+
+                stock.QuantityAvailable += wastage.QuantityWasted;
+            }
+
+            _context.SoftDelete(wastage, actorUserId);
+
+            _context.MaterialStockMovements.Add(new MaterialStockMovement
+            {
+                ProjectId = wastage.ProjectId,
+                MaterialId = wastage.MaterialId,
+                MovementType = "ADJUSTMENT",
+                Quantity = wastage.QuantityWasted,
+                UnitPrice = unitPrice,
+                TotalPrice = lossValue,
+                MovementDate = DateTime.UtcNow.Date,
+                Description = $"Restored stock from reversed wastage #{wastage.Id}",
+                ReferenceType = "wastage_reversal",
+                ReferenceId = wastage.Id,
+                RecordedById = actorUserId
+            });
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "Delete",
+                "MaterialWastage",
+                wastage.Id,
+                $"Soft-deleted wastage #{wastage.Id} and restored {wastage.QuantityWasted:N2} to project stock.",
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: wastage.Id);
         }
         finally
         {

@@ -544,3 +544,46 @@ html, body {
     padding: 16px 14px 24px;
   }
 }
+
+/* Public Website Layout */
+.st-public-body {
+  background-color: var(--st-bg-canvas);
+}
+
+.st-pub-navbar {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--st-border);
+}
+
+.st-pub-navlink {
+  color: var(--st-text-secondary);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.st-pub-navlink:hover {
+  color: var(--st-primary);
+}
+
+.st-pub-hero {
+  background: linear-gradient(180deg, #EEF4FF 0%, #F4F6FA 100%);
+  border-bottom: 1px solid var(--st-border);
+  padding: 56px 0 48px;
+}
+
+.st-pub-headline {
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--st-text-primary);
+}
+
+.st-pub-footer {
+  background-color: var(--st-bg-surface);
+  border-top: 1px solid var(--st-border);
+}
+

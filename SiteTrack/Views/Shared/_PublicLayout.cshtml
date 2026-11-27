@@ -1,0 +1,94 @@
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SiteTrack Construction Manager</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="st-public-body">
+    <header class="st-pub-navbar sticky-top">
+        <div class="container d-flex align-items-center justify-content-between gap-3" style="height: 68px;">
+            <a class="st-brand-mark" asp-controller="Home" asp-action="Index">
+                <span class="st-brand-icon"><i class="bi bi-building-gear"></i></span>
+                <span class="st-brand-name">SiteTrack</span>
+                <span class="st-brand-tag">Construction Manager</span>
+            </a>
+
+            <nav class="d-none d-md-flex align-items-center gap-4">
+                <a class="st-pub-navlink" href="/#overview">Overview</a>
+                <a class="st-pub-navlink" href="/#features">Features</a>
+                <a class="st-pub-navlink" href="/#roles">Roles</a>
+                <a class="st-pub-navlink" asp-controller="Home" asp-action="Privacy">System Scope</a>
+            </nav>
+
+            <div class="d-flex align-items-center gap-2">
+                @if (isAuthenticated)
+                {
+                    <a class="st-btn-primary" asp-controller="Notifications" asp-action="Index">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Open Workspace</span>
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="st-btn-secondary">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-sm-inline">Sign Out</span>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a class="st-btn-primary" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Sign In</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main role="main">
+        <div class="container pt-3">
+            @if (TempData["Success"] is string successMsg)
+            {
+                <div class="st-alert st-alert-success" role="alert">
+                    <span><i class="bi bi-check-circle-fill me-2"></i>@successMsg</span>
+                    <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string errorMsg)
+            {
+                <div class="st-alert st-alert-danger" role="alert">
+                    <span><i class="bi bi-exclamation-triangle-fill me-2"></i>@errorMsg</span>
+                    <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()" aria-label="Close"></button>
+                </div>
+            }
+        </div>
+
+        @RenderBody()
+    </main>
+
+    <footer class="st-pub-footer mt-5">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-4">
+            <div class="d-flex align-items-center gap-2">
+                <span class="st-brand-icon" style="width: 26px; height: 26px; font-size: 0.8rem;"><i class="bi bi-building-gear"></i></span>
+                <span class="fw-semibold" style="color: var(--st-text-primary);">SiteTrack Construction Manager</span>
+            </div>
+            <div class="text-muted" style="font-size: 12.5px;">
+                AUCA &bull; Dot Net Final Project &bull; Shema Philbert Gasana (28279) &copy; 2026
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

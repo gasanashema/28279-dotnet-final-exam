@@ -124,7 +124,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Real Gmail OTP arrives in inbox when valid SMTP credentials are present, and event is logged in `notification_logs`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: User requested a normal website landing page with a Sign In button instead of a dashboard sidebar shell; added `_PublicLayout.cshtml` and redesigned `Home/Index` + auth pages (`v0.6.1`).
 
 ---
 

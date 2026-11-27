@@ -1,9 +1,11 @@
 @model SiteTrack.ViewModels.VerifyOtpViewModel
 @{
+    Layout = "_PublicLayout";
     ViewData["Title"] = "Verify Email OTP";
 }
 
-<div class="row justify-content-center py-3">
+<div class="container py-5">
+<div class="row justify-content-center">
     <div class="col-md-7 col-lg-5">
         <div class="st-card" style="border-radius: 16px; padding: 28px;">
             <div class="d-flex align-items-center gap-3 mb-3">
@@ -50,6 +52,7 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {

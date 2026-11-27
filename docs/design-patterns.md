@@ -64,7 +64,10 @@ Derived directly from the approved UI reference mockup (`BuildAxis ERP` light Sa
 
 ---
 
-## 4. Application Shell Layout (`_Layout.cshtml`)
+## 4. Application Shell Layout (`_PublicLayout.cshtml` & `_Layout.cshtml`)
+
+- **Public Website Layout (`_PublicLayout.cshtml`):** Used on `Home/Index`, `Home/Privacy`, and `Account/*` (Login, OTP, AccessDenied). Features a clean white top website navbar (`68px` height, `1px solid #E5E9F2` bottom border) with brand mark, anchor links, and a `#1D63ED` **Sign In** button—no left dashboard sidebar.
+- **Authenticated Workspace Layout (`_Layout.cshtml`):** Used on all authenticated operational pages (`Dashboard`, `Projects`, `Materials`, `Workers`, `Notifications`, etc.).
 
 ### A. Fixed Left Sidebar (`240px` desktop, off-canvas drawer `< 992px`)
 - White background (`#FFFFFF`), right border `1px solid #E5E9F2`.

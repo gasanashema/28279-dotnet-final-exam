@@ -1,0 +1,111 @@
+@model SiteTrack.ViewModels.SuppliersIndexViewModel
+@{
+    ViewData["Title"] = "Supplier Directory";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Supply Chain</div>
+        <h1 class="st-hero-title mb-1">Supplier Directory</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Manage vendor contacts, locations, materials supplied, and purchase order volume.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="st-btn-primary">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>New Supplier</span>
+    </a>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Supplier, Contact, Location, or Materials</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search Kigali Cement, Nyabugogo, rebar..." />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+                <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-3 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Supplier</th>
+                    <th>Contact</th>
+                    <th>Materials Supplied</th>
+                    <th>Status</th>
+                    <th class="text-end">Orders</th>
+                    <th class="text-end">Purchased (RWF)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Suppliers.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No suppliers match the selected filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var s in Model.Suppliers)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@s.Id" class="fw-semibold text-decoration-none" style="color: var(--st-ink-900);">
+                                    @s.SupplierName
+                                </a>
+                                <div class="text-muted" style="font-size: 12px;">
+                                    <i class="bi bi-geo-alt"></i> @(s.Location ?? "—")
+                                </div>
+                            </td>
+                            <td style="font-size: 12.5px;">
+                                <div>@(s.ContactPerson ?? "—")</div>
+                                <div class="text-muted st-tabular">@(s.Phone ?? s.Email ?? "—")</div>
+                            </td>
+                            <td class="text-muted" style="font-size: 12.5px; max-width: 220px;">@(s.MaterialsSupplied ?? "—")</td>
+                            <td>
+                                <span class="st-pill @(s.Status == "Active" ? "st-pill-success" : "st-pill-danger")">@s.Status</span>
+                            </td>
+                            <td class="text-end st-tabular">@s.PurchaseCount</td>
+                            <td class="text-end st-tabular fw-semibold">@s.TotalPurchasedValue.ToString("N0")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@s.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        View
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@s.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        Edit
+                                    </a>
+                                    <form asp-action="ToggleStatus" asp-route-id="@s.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                            @(s.Status == "Active" ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                    <a asp-action="Delete" asp-route-id="@s.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px; color: var(--st-danger); border-color: var(--st-danger-border);">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

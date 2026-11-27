@@ -1,0 +1,71 @@
+@model SiteTrack.ViewModels.SupplierFormViewModel
+@{
+    ViewData["Title"] = "New Supplier";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Supply Chain</div>
+        <h1 class="st-hero-title mb-0">Add New Supplier</h1>
+    </div>
+    <a asp-action="Index" class="st-btn-secondary">Back to Suppliers</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 780px;">
+    <form asp-action="Create" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="SupplierName" class="form-label fw-semibold"></label>
+                <input asp-for="SupplierName" class="form-control" placeholder="e.g., Kigali Builders Supply Ltd" />
+                <span asp-validation-for="SupplierName" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ContactPerson" class="form-label fw-semibold"></label>
+                <input asp-for="ContactPerson" class="form-control" placeholder="e.g., Eric Ndayisenga" />
+                <span asp-validation-for="ContactPerson" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label fw-semibold"></label>
+                <input asp-for="Phone" class="form-control" placeholder="+250788..." />
+                <span asp-validation-for="Phone" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="orders@supplier.rw" />
+                <span asp-validation-for="Email" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Location" class="form-label fw-semibold"></label>
+                <input asp-for="Location" class="form-control" placeholder="e.g., Nyabugogo Commercial Hub, Kigali" />
+                <span asp-validation-for="Location" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaterialsSupplied" class="form-label fw-semibold"></label>
+                <input asp-for="MaterialsSupplied" class="form-control" placeholder="Cement, Rebar, Aggregates..." />
+                <span asp-validation-for="MaterialsSupplied" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Create Supplier
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

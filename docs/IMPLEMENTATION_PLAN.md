@@ -15,7 +15,7 @@
 - [x] `v0.8.0` — Granular Permissions Matrix & Authorization Policies
 - [x] `v0.9.0` — Projects CRUD, Budget Field & Site Manager Assignments
 - [x] `v0.10.0` — Material Categories & Materials Catalog CRUD
-- [ ] `v0.11.0` — Supplier Directory CRUD & Purchase History
+- [x] `v0.11.0` — Supplier Directory CRUD & Purchase History
 - [ ] `v0.12.0` — Material Purchases & Weighted Average Unit Price Engine
 - [ ] `v0.13.0` — Real-Time Project Stock, Low-Stock Alerts & Adjustments
 - [ ] `v0.14.0` — Daily Material Usage & Read-Only Stock Audit Trail

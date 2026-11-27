@@ -72,7 +72,7 @@
 
                 @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
                 {
-                    <div class="st-nav-section-label mt-2">Catalog</div>
+                    <div class="st-nav-section-label mt-2">Catalog &amp; Vendors</div>
                     <a class="st-nav-link @(currentController == "MaterialCategories" ? "active" : "")"
                        asp-controller="MaterialCategories" asp-action="Index">
                         <i class="bi bi-tags-fill"></i>
@@ -82,6 +82,15 @@
                        asp-controller="Materials" asp-action="Index">
                         <i class="bi bi-boxes"></i>
                         <span>Materials</span>
+                    </a>
+                }
+
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageSuppliers"))
+                {
+                    <a class="st-nav-link @(currentController == "Suppliers" ? "active" : "")"
+                       asp-controller="Suppliers" asp-action="Index">
+                        <i class="bi bi-truck"></i>
+                        <span>Suppliers</span>
                     </a>
                 }
 

@@ -10,7 +10,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 1: Git Repo, Solution & Docker/XAMPP Foundation (`v0.2.0`)
 - [x] Phase 2: Domain Models, EF Core DbContext, XAMPP Migration & Seed Data (`v0.3.0`)
 - [x] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
-- [ ] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
+- [x] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
 - [ ] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
 - [ ] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
 - [ ] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
@@ -106,7 +106,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Missing/invalid SMTP config returns a clear controlled error without crashing the app.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-26: Completed `v0.5.0` & `v0.5.1` — `MailKitEmailService` (`SmtpSendRequest`), `NotificationService`, `NotificationsController`, `NotificationBadgeViewComponent`, and 11/11 passing xUnit tests.
 
 ---
 

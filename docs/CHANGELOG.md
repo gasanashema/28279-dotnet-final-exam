@@ -5,6 +5,12 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-11-27
+### Added
+- `Controllers/SuppliersController.cs` and `ViewModels/SupplierViewModels.cs` implementing `Index` (search + status filters + order totals), `Details` (contact sheet + purchase history summary), `Create`, `Edit`, `ToggleStatus`, and `Delete` (soft delete with audit logging), guarded by `[RequirePermission(PermissionCatalog.CanManageSuppliers)]`.
+- Flat industrial construction UI views in `Views/Suppliers/` (`Index`, `Details`, `Create`, `Edit`, `Delete`) and sidebar **Suppliers** link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/SupplierTests.cs` validating supplier input annotations, duplicate prevention, status toggling, purchase history aggregation, and soft-delete hiding.
+
 ## [0.10.0] - 2026-11-27
 ### Added
 - `Controllers/MaterialCategoriesController.cs` and `Views/MaterialCategories/` (`Index`, `Create`, `Edit`, `Delete`) with duplicate-name validation and referential integrity guard blocking deletion when active materials are linked.

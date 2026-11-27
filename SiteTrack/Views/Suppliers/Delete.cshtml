@@ -1,0 +1,30 @@
+@model SiteTrack.Models.Supplier
+@{
+    ViewData["Title"] = $"Delete {Model.SupplierName}";
+    var linkedCount = ViewBag.LinkedPurchasesCount is int c ? c : 0;
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Supplier?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.SupplierName</div>
+        <div class="text-muted" style="font-size: 12.5px;">
+            @(Model.ContactPerson ?? "No contact") &bull; @(Model.Location ?? "No location") &bull; @Model.Status
+        </div>
+    </div>
+
+    <p class="text-muted mb-4">
+        This supplier will be removed from active supplier directories while historical purchase records
+        (@linkedCount order(s)) and system audit logs retain the archived supplier name.
+    </p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-end gap-2">
+        @Html.AntiForgeryToken()
+        <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+        <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+            <i class="bi bi-trash"></i> Confirm Delete
+        </button>
+    </form>
+</div>

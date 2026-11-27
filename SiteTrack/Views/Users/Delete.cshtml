@@ -1,0 +1,25 @@
+@model SiteTrack.Models.User
+@{
+    ViewData["Title"] = "Delete User";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove User Account?</h1>
+    <p class="text-muted mb-3">
+        This account will be removed from all active user lists and blocked from signing in, while historical project and audit references remain intact.
+    </p>
+
+    <div class="st-subcard mb-4">
+        <div class="fw-semibold">@Model.FullName</div>
+        <div class="text-muted" style="font-size: 12.5px;"><code>@Model.Username</code> &bull; @Model.Email &bull; @Model.Role</div>
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-end gap-2">
+        @Html.AntiForgeryToken()
+        <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+        <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+            <i class="bi bi-trash"></i> Confirm Delete
+        </button>
+    </form>
+</div>

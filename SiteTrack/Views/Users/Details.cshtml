@@ -1,0 +1,97 @@
+@model SiteTrack.ViewModels.UserDetailsViewModel
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">User Profile</div>
+        <h1 class="st-hero-title mb-0">@Model.User.FullName</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.User.Id" class="st-btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit User
+        </a>
+        <a asp-action="Index" class="st-btn-secondary">Back to Users</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="st-card st-card-accent h-100">
+            <h2 class="st-card-title mb-3">Account Information</h2>
+            <dl class="row mb-0" style="font-size: 13px;">
+                <dt class="col-sm-4 text-muted">Username</dt>
+                <dd class="col-sm-8"><code>@Model.User.Username</code></dd>
+
+                <dt class="col-sm-4 text-muted">Email</dt>
+                <dd class="col-sm-8">@Model.User.Email</dd>
+
+                <dt class="col-sm-4 text-muted">Phone</dt>
+                <dd class="col-sm-8 st-tabular">@(Model.User.Phone ?? "—")</dd>
+
+                <dt class="col-sm-4 text-muted">Role</dt>
+                <dd class="col-sm-8"><span class="st-pill st-pill-dark">@Model.User.Role</span></dd>
+
+                <dt class="col-sm-4 text-muted">Status</dt>
+                <dd class="col-sm-8">
+                    <span class="st-pill @(Model.User.Status == "Active" ? "st-pill-success" : "st-pill-danger")">
+                        @Model.User.Status
+                    </span>
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Assigned Sites</dt>
+                <dd class="col-sm-8">
+                    @if (Model.AssignedProjects.Count == 0)
+                    {
+                        <span class="text-muted">None</span>
+                    }
+                    else
+                    {
+                        @string.Join(", ", Model.AssignedProjects)
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="st-table-card h-100">
+            <div class="px-3 py-3 border-bottom" style="border-color: var(--st-border) !important;">
+                <h2 class="st-card-title">Recent User Activity (Audit Trail)</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table st-table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Entity</th>
+                            <th>Summary</th>
+                            <th class="text-end">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentAuditLogs.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No recorded audit activity yet.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var log in Model.RecentAuditLogs)
+                            {
+                                <tr>
+                                    <td><span class="st-pill st-pill-info">@log.Action</span></td>
+                                    <td>@log.EntityName</td>
+                                    <td>@log.Summary</td>
+                                    <td class="text-end st-tabular text-muted" style="font-size: 11.5px;">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -322,6 +322,17 @@ public class SiteTrackDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
     }
 
+    /// <summary>
+    /// Marks a soft-deletable entity as deleted without triggering EF Core relationship severing on tracked dependents.
+    /// </summary>
+    public void SoftDelete<TEntity>(TEntity entity, int? deletedById = null) where TEntity : class, ISoftDeletable
+    {
+        entity.IsDeleted = true;
+        entity.DeletedAt = DateTime.UtcNow;
+        entity.DeletedById = deletedById;
+        Update(entity);
+    }
+
     public override int SaveChanges()
     {
         ApplyAuditAndSoftDeleteRules();

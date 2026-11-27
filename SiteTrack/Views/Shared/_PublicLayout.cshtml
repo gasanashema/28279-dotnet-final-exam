@@ -30,9 +30,9 @@
             <div class="d-flex align-items-center gap-2">
                 @if (isAuthenticated)
                 {
-                    <a class="st-btn-primary" asp-controller="Notifications" asp-action="Index">
+                    <a class="st-btn-primary" asp-controller="Dashboard" asp-action="Index">
                         <i class="bi bi-grid-1x2-fill"></i>
-                        <span>Open Workspace</span>
+                        <span>Open Dashboard</span>
                     </a>
                     <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                         @Html.AntiForgeryToken()

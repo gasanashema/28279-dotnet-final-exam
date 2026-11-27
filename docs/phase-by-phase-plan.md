@@ -126,6 +126,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 **Changelog:**
 - 2026-11-27: User requested a normal website landing page with a Sign In button instead of a dashboard sidebar shell; added `_PublicLayout.cshtml` and redesigned `Home/Index` + auth pages (`v0.6.1`).
 - 2026-11-27: Switched to a modern gradient-free industrial construction palette (structural charcoal `#1C2430`, safety amber `#D97706`, concrete stone `#F6F5F2`) across `design-patterns.md`, `sitetrack-ui-design`, `site.css`, and all Razor views (`v0.6.4`).
+- 2026-11-27: Added live role-scoped Construction Command Center `/Dashboard` (`DashboardController` + Chart.js analytics + KPI strip + watchlist + action alerts) and routed post-OTP login directly to `/Dashboard` (`v0.6.6`).
 
 ---
 

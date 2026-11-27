@@ -5,6 +5,12 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.6] - 2026-11-27
+### Added
+- Built `DashboardController` (`[Authorize]`), `DashboardViewModel`, and `Views/Dashboard/Index.cshtml` Command Center featuring role-scoped KPI cards, Site Health Index ring, Chart.js budget & progress visualizations, active projects progress table, stock watchlist, recent movements, pending worker payouts, and action alerts.
+- Updated `AccountController` post-OTP redirect and `_Layout.cshtml` / `_PublicLayout.cshtml` navigation to route authenticated users to `/Dashboard`.
+- Added role-scoping tests in `SiteTrack.Tests/DashboardControllerTests.cs`.
+
 ## [0.6.5] - 2026-11-27
 ### Fixed
 - Fixed `MailKitEmailService` TLS certificate hostname mismatch by connecting an IPv4 `Socket` directly and passing `smtp.gmail.com` to `SmtpClient.ConnectAsync(Socket, host, port, ...)`.

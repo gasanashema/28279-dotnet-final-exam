@@ -35,15 +35,20 @@
         </div>
 
         <nav class="st-sidebar-nav">
-            <div class="st-nav-section-label">Workspace</div>
-            <a class="st-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
-               asp-controller="Home" asp-action="Index">
+            <div class="st-nav-section-label">Command Center</div>
+            <a class="st-nav-link @(currentController == "Dashboard" ? "active" : "")"
+               asp-controller="Dashboard" asp-action="Index">
                 <i class="bi bi-grid-1x2-fill"></i>
-                <span>@(isAuthenticated ? "Dashboard" : "Project Overview")</span>
+                <span>Dashboard</span>
             </a>
 
             @if (!isAuthenticated)
             {
+                <a class="st-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house"></i>
+                    <span>Public Site</span>
+                </a>
                 <a class="st-nav-link @(currentController == "Home" && currentAction == "Privacy" ? "active" : "")"
                    asp-controller="Home" asp-action="Privacy">
                     <i class="bi bi-shield-check"></i>
@@ -63,7 +68,12 @@
                 <a class="st-nav-link @(currentController == "Notifications" ? "active" : "")"
                    asp-controller="Notifications" asp-action="Index">
                     <i class="bi bi-bell"></i>
-                    <span>Notifications</span>
+                    <span>Notifications &amp; SMTP</span>
+                </a>
+                <a class="st-nav-link @(currentController == "Home" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-globe2"></i>
+                    <span>Public Overview</span>
                 </a>
             }
         </nav>
@@ -109,9 +119,9 @@
             <div class="d-flex align-items-center gap-2">
                 @if (isAuthenticated)
                 {
-                    <a class="st-btn-primary" asp-controller="Home" asp-action="Index">
-                        <i class="bi bi-plus-lg"></i>
-                        <span class="d-none d-md-inline">Quick Create</span>
+                    <a class="st-btn-primary" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer2"></i>
+                        <span class="d-none d-md-inline">Command Center</span>
                     </a>
                     @await Component.InvokeAsync("NotificationBadge")
                     <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">

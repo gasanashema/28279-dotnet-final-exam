@@ -29,9 +29,9 @@
                 <div class="d-flex flex-wrap align-items-center gap-3">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a class="st-btn-primary" style="height: 44px; padding: 0 22px; font-size: 14px;" asp-controller="Notifications" asp-action="Index">
+                        <a class="st-btn-primary" style="height: 44px; padding: 0 22px; font-size: 14px;" asp-controller="Dashboard" asp-action="Index">
                             <i class="bi bi-grid-1x2-fill"></i>
-                            <span>Open Workspace</span>
+                            <span>Open Command Center</span>
                         </a>
                     }
                     else

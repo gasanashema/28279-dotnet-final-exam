@@ -11,7 +11,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 2: Domain Models, EF Core DbContext, XAMPP Migration & Seed Data (`v0.3.0`)
 - [x] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
 - [x] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
-- [ ] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
+- [x] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
 - [ ] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
 - [ ] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
 - [ ] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
@@ -127,6 +127,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - 2026-11-27: User requested a normal website landing page with a Sign In button instead of a dashboard sidebar shell; added `_PublicLayout.cshtml` and redesigned `Home/Index` + auth pages (`v0.6.1`).
 - 2026-11-27: Switched to a modern gradient-free industrial construction palette (structural charcoal `#1C2430`, safety amber `#D97706`, concrete stone `#F6F5F2`) across `design-patterns.md`, `sitetrack-ui-design`, `site.css`, and all Razor views (`v0.6.4`).
 - 2026-11-27: Added live role-scoped Construction Command Center `/Dashboard` (`DashboardController` + Chart.js analytics + KPI strip + watchlist + action alerts) and routed post-OTP login directly to `/Dashboard` (`v0.6.6`).
+- 2026-11-27: Phase 5 marked complete (`v0.6.0`–`v0.6.6`) on user approval.
 
 ---
 

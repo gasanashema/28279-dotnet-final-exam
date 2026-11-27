@@ -14,7 +14,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
 - [x] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
 - [x] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
-- [ ] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
+- [x] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
 - [ ] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
 - [ ] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
 - [ ] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
@@ -180,7 +180,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Attempting to delete/cancel a project with active stock movements or pending payments displays a clear validation error.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.9.0` — `IProjectScopeService`, `ProjectsController`, `[RequirePermission(CanManageProjects)]`, Assign/Remove Site Managers, schedule/dependency guards, Projects views, and 31/31 passing tests.
 
 ---
 

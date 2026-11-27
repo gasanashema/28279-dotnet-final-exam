@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SiteTrack.Models;
+using SiteTrack.Security;
 
 namespace SiteTrack.Data;
 
@@ -32,6 +33,7 @@ public static class DbInitializer
                 await context.SaveChangesAsync();
             }
 
+            await SeedDefaultPermissionsAsync(context);
             return;
         }
 
@@ -282,5 +284,53 @@ public static class DbInitializer
         });
 
         await context.SaveChangesAsync();
+        await SeedDefaultPermissionsAsync(context);
+    }
+
+    private static async Task SeedDefaultPermissionsAsync(SiteTrackDbContext context)
+    {
+        var users = await context.Users
+            .AsNoTracking()
+            .Select(u => new { u.Id, u.Role })
+            .ToListAsync();
+
+        var existingKeysByUser = (await context.UserPermissions
+                .AsNoTracking()
+                .Select(up => new { up.UserId, up.PermissionKey })
+                .ToListAsync())
+            .GroupBy(x => x.UserId)
+            .ToDictionary(
+                g => g.Key,
+                g => new HashSet<string>(g.Select(x => x.PermissionKey), StringComparer.OrdinalIgnoreCase));
+
+        var toAdd = new List<UserPermission>();
+        foreach (var user in users)
+        {
+            existingKeysByUser.TryGetValue(user.Id, out var existingSet);
+            existingSet ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            var defaults = new HashSet<string>(
+                PermissionCatalog.GetDefaultsForRole(user.Role),
+                StringComparer.OrdinalIgnoreCase);
+
+            foreach (var def in PermissionCatalog.All)
+            {
+                if (!existingSet.Contains(def.Key))
+                {
+                    toAdd.Add(new UserPermission
+                    {
+                        UserId = user.Id,
+                        PermissionKey = def.Key,
+                        IsGranted = defaults.Contains(def.Key)
+                    });
+                }
+            }
+        }
+
+        if (toAdd.Count > 0)
+        {
+            context.UserPermissions.AddRange(toAdd);
+            await context.SaveChangesAsync();
+        }
     }
 }

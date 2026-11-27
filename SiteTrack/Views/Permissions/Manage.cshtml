@@ -1,0 +1,79 @@
+@model SiteTrack.ViewModels.ManageUserPermissionsViewModel
+@{
+    ViewData["Title"] = $"Manage Permissions - {Model.FullName}";
+    var groups = Model.Permissions.GroupBy(p => p.Category).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Permissions Matrix</div>
+        <h1 class="st-hero-title mb-0">@Model.FullName</h1>
+        <div class="d-flex align-items-center gap-2 mt-1">
+            <code>@Model.Username</code>
+            <span class="st-pill @(Model.Role == "Admin" ? "st-pill-dark" : "st-pill-info")">@Model.Role</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Users" asp-action="Details" asp-route-id="@Model.UserId" class="st-btn-secondary">
+            User Details
+        </a>
+        <a asp-action="Index" class="st-btn-secondary">
+            Back to Matrix
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string successMsg)
+{
+    <div class="alert alert-success border mb-3" role="alert">@successMsg</div>
+}
+
+<form asp-action="Manage" asp-route-id="@Model.UserId" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3 mb-4">
+        @foreach (var group in groups)
+        {
+            <div class="col-lg-6">
+                <div class="st-card st-card-accent h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--st-border) !important;">
+                        <h2 class="st-card-title mb-0">@group.Key</h2>
+                        <span class="st-pill st-pill-dark st-tabular">@group.Count(g => g.IsGranted) / @group.Count()</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var perm in group)
+                        {
+                            var inputId = $"perm_{perm.Key}";
+                            <label for="@inputId" class="d-flex align-items-start gap-3 p-2 rounded-2" style="background: var(--st-bg-subtle); border: 1px solid var(--st-border); cursor: pointer;">
+                                <input class="form-check-input mt-1 flex-shrink-0"
+                                       type="checkbox"
+                                       id="@inputId"
+                                       name="grantedPermissions"
+                                       value="@perm.Key"
+                                       checked="@perm.IsGranted" />
+                                <div>
+                                    <div class="fw-semibold" style="font-size: 13.5px; color: var(--st-ink-900);">@perm.Label</div>
+                                    <div class="text-muted" style="font-size: 12px;">@perm.Description</div>
+                                    <div class="mt-1"><code>@perm.Key</code></div>
+                                </div>
+                            </label>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="st-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="text-muted" style="font-size: 13px;">
+            Saving writes an <code>UpdatePermissions</code> entry to the system audit log and enforces access checks immediately.
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Save Permissions
+            </button>
+        </div>
+    </div>
+</form>

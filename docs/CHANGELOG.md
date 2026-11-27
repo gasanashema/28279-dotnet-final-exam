@@ -5,6 +5,15 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-11-27
+### Added
+- `Security/PermissionCatalog.cs` defining the 12 granular permissions (`CanManageUsers`, `CanManageProjects`, `CanManageCatalog`, `CanManageSuppliers`, `CanRecordPurchases`, `CanAdjustStock`, `CanRecordUsage`, `CanTransferMaterials`, `CanLogWastage`, `CanApprovePayments`, `CanManageTasks`, `CanExportReports`) and role defaults.
+- `Security/PermissionAuthorization.cs` (`RequirePermissionAttribute`, `PermissionRequirement`, `PermissionPolicyProvider`, `PermissionAuthorizationHandler`) enforcing live database permission checks without requiring re-login after revocation.
+- `Services/PermissionService.cs` (`IPermissionService`, `PermissionService`) for querying effective grants, seeding defaults, and updating `user_permissions` with `AuditLogs` recording (`UpdatePermissions`).
+- `Controllers/PermissionsController.cs` (`/Permissions`, `/Permissions/Manage/{id}`) and `ViewModels/PermissionsViewModels.cs` plus flat construction-themed views (`Views/Permissions/Index.cshtml`, `Views/Permissions/Manage.cshtml`) and Admin sidebar/User links.
+- Idempotent role-default permission seeding in `DbInitializer`, `UsersController.Create`, and fallback claim resolution in `AuthService.VerifyOtpAsync`.
+- `SiteTrack.Tests/PermissionAuthorizationTests.cs` covering role defaults, dynamic policy resolution, immediate revocation enforcement with audit logging, and new-user permission seeding.
+
 ## [0.7.0] - 2026-11-27
 ### Added
 - Built `IAuditService` / `AuditService` and Admin-only `AuditLogsController` (`Views/AuditLogs/Index.cshtml`) recording and filtering system/auth/user audit entries.

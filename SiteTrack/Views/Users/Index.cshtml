@@ -99,6 +99,9 @@
                                     <a asp-action="Edit" asp-route-id="@u.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
                                         Edit
                                     </a>
+                                    <a asp-controller="Permissions" asp-action="Manage" asp-route-id="@u.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        Permissions
+                                    </a>
                                     <form asp-action="ToggleStatus" asp-route-id="@u.Id" method="post" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">

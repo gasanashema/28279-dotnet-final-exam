@@ -12,6 +12,9 @@
         <a asp-action="Edit" asp-route-id="@Model.User.Id" class="st-btn-primary">
             <i class="bi bi-pencil-square"></i> Edit User
         </a>
+        <a asp-controller="Permissions" asp-action="Manage" asp-route-id="@Model.User.Id" class="st-btn-secondary">
+            <i class="bi bi-shield-lock"></i> Permissions
+        </a>
         <a asp-action="Index" class="st-btn-secondary">Back to Users</a>
     </div>
 </div>

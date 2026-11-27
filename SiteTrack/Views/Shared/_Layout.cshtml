@@ -128,6 +128,16 @@
                     <i class="bi bi-person-badge-fill"></i>
                     <span>Site Workers</span>
                 </a>
+                <a class="st-nav-link @(currentController == "WorkerAttendance" && currentAction != "BulkMark" ? "active" : "")"
+                   asp-controller="WorkerAttendance" asp-action="Index">
+                    <i class="bi bi-calendar-check-fill"></i>
+                    <span>Worker Attendance</span>
+                </a>
+                <a class="st-nav-link @(currentController == "WorkerAttendance" && currentAction == "BulkMark" ? "active" : "")"
+                   asp-controller="WorkerAttendance" asp-action="BulkMark">
+                    <i class="bi bi-card-checklist"></i>
+                    <span>Bulk Attendance Sheet</span>
+                </a>
 
                 @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
                 {

@@ -1,0 +1,40 @@
+@model SiteTrack.ViewModels.WorkerAttendanceDeleteViewModel
+@{
+    ViewData["Title"] = $"Delete Attendance #{Model.Attendance.Id}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Attendance Entry?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.WorkerName &bull; @Model.ProjectName</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            Date: @Model.Attendance.WorkDate.ToString("yyyy-MM-dd") &bull; Status: @Model.Attendance.AttendanceStatus
+        </div>
+    </div>
+
+    @if (Model.HasLinkedPayment)
+    {
+        <div class="st-alert st-alert-danger mb-4">
+            <strong>Deletion Blocked:</strong> This attendance record is linked 1:1 to a daily wage payment record.
+            Reverse the payment before deleting this attendance entry.
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="st-btn-primary">Back to Attendance</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+            Confirming soft-deletes this attendance log while keeping system audit trail records intact.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Attendance.Id" method="post" class="d-flex justify-content-end gap-2">
+            @Html.AntiForgeryToken()
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+                <i class="bi bi-trash"></i> Confirm Delete
+            </button>
+        </form>
+    }
+</div>

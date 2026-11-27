@@ -22,7 +22,7 @@
 - [x] `v0.15.0` — Inter-Project Material Transfers
 - [x] `v0.16.0` — Material Wastage Tracking with Supporting Evidence
 - [x] `v0.17.0` — Worker Types & Site Workers (*Umubyizi*) CRUD
-- [ ] `v0.18.0` — Worker Attendance & Bulk Daily Attendance Sheet
+- [x] `v0.18.0` — Worker Attendance & Bulk Daily Attendance Sheet
 - [ ] `v0.19.0` — Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement
 - [ ] `v0.20.0` — Site Activities & Daily Site Reports with Photo Evidence
 - [ ] `v0.21.0` — Project Task Assignment, Deadlines & Overdue Alerts

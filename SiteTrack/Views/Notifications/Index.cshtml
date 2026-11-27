@@ -136,9 +136,9 @@
                         var eventClass = item.EventType switch
                         {
                             "LowStock" => "st-pill-warning",
-                            "OTP" => "st-pill-primary",
+                            "OTP" => "st-pill-info",
                             "TaskDeadline" => "st-pill-danger",
-                            _ => "st-pill-primary"
+                            _ => "st-pill-dark"
                         };
                         <tr class="@(item.IsRead ? "" : "fw-semibold")">
                             <td>

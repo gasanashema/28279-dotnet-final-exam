@@ -4,28 +4,26 @@
     ViewData["Title"] = "SiteTrack Construction Manager";
 }
 
-<!-- Website Hero Section -->
+<!-- Editorial Construction Hero (Flat White Surface, No Gradients) -->
 <section id="overview" class="st-pub-hero">
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <span class="st-pill st-pill-primary">
-                        <i class="bi bi-building-check"></i>
-                        Construction Site Operations Platform
-                    </span>
+                    <span class="st-eyebrow">SiteTrack Field &amp; Cost Control</span>
+                    <span class="text-muted">&bull;</span>
                     <span class="st-pill @(Model.DatabaseConnected ? "st-pill-success" : "st-pill-danger")">
                         <i class="bi bi-database-check"></i>
-                        @(Model.DatabaseConnected ? "System & Database Online" : "Database Offline")
+                        @(Model.DatabaseConnected ? "Database Online" : "Database Offline")
                     </span>
                 </div>
 
                 <h1 class="st-pub-headline mb-3">
-                    Track Every Bag of Cement, Every Worker Shift, and Every Site Milestone.
+                    Built for Construction Sites That Cannot Afford Untracked Stock or Payroll Guesswork.
                 </h1>
-                <p class="mb-4" style="font-size: 15.5px; color: var(--st-text-secondary); max-width: 600px;">
-                    <strong>SiteTrack Construction Manager</strong> centralizes multi-site material inventory,
-                    daily <em>umubyizi</em> worker attendance and wage payouts, daily photo site reports, and executive reporting in one accountable web platform.
+                <p class="mb-4" style="font-size: 15.5px; color: var(--st-text-secondary); max-width: 590px;">
+                    <strong>SiteTrack Construction Manager</strong> gives project directors and site managers one structured system
+                    to control material deliveries, daily <em>umubyizi</em> worker attendance and payouts, wastage evidence, and progress reporting across active sites.
                 </p>
 
                 <div class="d-flex flex-wrap align-items-center gap-3">
@@ -33,56 +31,57 @@
                     {
                         <a class="st-btn-primary" style="height: 44px; padding: 0 22px; font-size: 14px;" asp-controller="Notifications" asp-action="Index">
                             <i class="bi bi-grid-1x2-fill"></i>
-                            <span>Go to Workspace</span>
+                            <span>Open Workspace</span>
                         </a>
                     }
                     else
                     {
                         <a class="st-btn-primary" style="height: 44px; padding: 0 22px; font-size: 14px;" asp-controller="Account" asp-action="Login">
                             <i class="bi bi-box-arrow-in-right"></i>
-                            <span>Sign In to Your Account</span>
+                            <span>Sign In to Workspace</span>
                         </a>
                     }
                     <a class="st-btn-secondary" style="height: 44px; padding: 0 20px; font-size: 14px;" href="#features">
-                        <i class="bi bi-arrow-down-circle"></i>
-                        <span>Explore Features</span>
+                        <span>Inspect System Modules</span>
+                        <i class="bi bi-arrow-down"></i>
                     </a>
                 </div>
             </div>
 
             <div class="col-lg-5">
-                <div class="st-card" style="border-radius: 16px; padding: 24px;">
+                <div class="st-pub-spec-panel">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="st-card-title">Why Teams Use SiteTrack</span>
-                        <span class="st-pill st-pill-success">OTP Protected</span>
+                        <span class="st-eyebrow" style="color: #FBBF24;">Operational Control Standards</span>
+                        <span class="st-pill" style="background: rgba(255,255,255,0.1); color: #F8FAFC;">25 Tables</span>
                     </div>
-                    <div class="d-flex flex-column gap-3">
-                        <div class="st-subcard d-flex align-items-start gap-3">
-                            <span class="st-icon-badge" style="background: var(--st-primary-soft); color: var(--st-primary);">
-                                <i class="bi bi-boxes"></i>
-                            </span>
-                            <div>
-                                <div class="fw-semibold">Zero Untracked Stock</div>
-                                <div class="text-muted" style="font-size: 12px;">Every purchase, usage, transfer, and wastage writes an immutable stock movement.</div>
-                            </div>
+
+                    <div class="st-pub-spec-row">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold">01. Stock &amp; Weighted Avg Cost</span>
+                            <span class="st-tabular" style="font-size: 12px; color: #FBBF24;">IN / OUT / WASTAGE</span>
                         </div>
-                        <div class="st-subcard d-flex align-items-start gap-3">
-                            <span class="st-icon-badge" style="background: var(--st-success-soft); color: var(--st-success);">
-                                <i class="bi bi-person-check"></i>
-                            </span>
-                            <div>
-                                <div class="fw-semibold">Verified Daily Wage Payouts</div>
-                                <div class="text-muted" style="font-size: 12px;">Strict 1:1 rule prevents any worker payment without a <code>PRESENT</code> attendance log.</div>
-                            </div>
+                        <div style="font-size: 12.5px; color: #CBD5E1;">
+                            Every bag, bar, and pipe is tied to a project stock ledger and immutable movement audit trail.
                         </div>
-                        <div class="st-subcard d-flex align-items-start gap-3">
-                            <span class="st-icon-badge" style="background: var(--st-warning-soft); color: var(--st-warning);">
-                                <i class="bi bi-envelope-check"></i>
-                            </span>
-                            <div>
-                                <div class="fw-semibold">Real Gmail OTP Verification</div>
-                                <div class="text-muted" style="font-size: 12px;">Single-use expiring 6-digit email verification plus granular role permissions.</div>
-                            </div>
+                    </div>
+
+                    <div class="st-pub-spec-row">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold">02. Attendance-Locked Daily Pay</span>
+                            <span class="st-tabular" style="font-size: 12px; color: #4ADE80;">1:1 PRESENT GUARD</span>
+                        </div>
+                        <div style="font-size: 12.5px; color: #CBD5E1;">
+                            Daily wage records cannot be issued unless the worker is logged <code>PRESENT</code> on that site and date.
+                        </div>
+                    </div>
+
+                    <div class="st-pub-spec-row">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold">03. Two-Step Email OTP Gate</span>
+                            <span class="st-tabular" style="font-size: 12px; color: #38BDF8;">SMTP VERIFIED</span>
+                        </div>
+                        <div style="font-size: 12.5px; color: #CBD5E1;">
+                            Role-scoped sessions verified via expiring single-use 6-digit email codes and granular permissions.
                         </div>
                     </div>
                 </div>
@@ -91,122 +90,119 @@
     </div>
 </section>
 
-<!-- Core Capabilities Section -->
+<!-- Workflow Modules Grid -->
 <section id="features" class="container py-5">
-    <div class="text-center mb-4">
-        <span class="st-pill st-pill-primary mb-2">Core Capabilities</span>
-        <h2 class="st-hero-title mb-2" style="font-size: 26px;">Everything Needed on Active Construction Sites</h2>
-        <p class="text-muted mx-auto" style="max-width: 620px;">
-            Designed for clear accountability from headquarters down to daily site operations.
-        </p>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <div class="st-eyebrow mb-1">Field &amp; Office Modules</div>
+            <h2 class="st-hero-title mb-0" style="font-size: 24px;">Structured Control From Yard to Executive Report</h2>
+        </div>
+        <div class="text-muted" style="font-size: 13px;">Built for active multi-project construction teams</div>
     </div>
 
     <div class="row g-3">
         <div class="col-md-6 col-lg-4">
-            <div class="st-card h-100">
-                <span class="st-icon-badge mb-3" style="background: var(--st-primary-soft); color: var(--st-primary);">
-                    <i class="bi bi-box-seam"></i>
-                </span>
-                <h3 class="st-card-title mb-2">Materials &amp; Weighted Avg Cost</h3>
-                <p class="text-muted mb-0">Record purchases from suppliers, auto-update stock balances, calculate weighted average unit prices, and trigger low-stock alerts.</p>
+            <div class="st-pub-module-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-eyebrow">01 / Inventory</span>
+                    <i class="bi bi-box-seam text-muted"></i>
+                </div>
+                <h3 class="st-card-title mb-2">Purchases &amp; Project Stock</h3>
+                <p class="text-muted mb-0">Log supplier deliveries, auto-recalculate weighted average unit cost per site, and flag items below minimum reorder thresholds.</p>
             </div>
         </div>
+
         <div class="col-md-6 col-lg-4">
-            <div class="st-card h-100">
-                <span class="st-icon-badge mb-3" style="background: var(--st-success-soft); color: var(--st-success);">
-                    <i class="bi bi-people"></i>
-                </span>
-                <h3 class="st-card-title mb-2">Daily Labor &amp; Attendance</h3>
-                <p class="text-muted mb-0">Register workers (<em>umubyizi</em>), mark single or bulk daily attendance, and settle pending daily wages with full audit visibility.</p>
+            <div class="st-pub-module-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-eyebrow">02 / Workforce</span>
+                    <i class="bi bi-people text-muted"></i>
+                </div>
+                <h3 class="st-card-title mb-2">Daily Labor (Umubyizi)</h3>
+                <p class="text-muted mb-0">Register masons, helpers, and specialists with custom rates, mark bulk daily attendance sheets, and settle pending wages.</p>
             </div>
         </div>
+
         <div class="col-md-6 col-lg-4">
-            <div class="st-card h-100">
-                <span class="st-icon-badge mb-3" style="background: var(--st-warning-soft); color: var(--st-warning);">
-                    <i class="bi bi-camera"></i>
-                </span>
-                <h3 class="st-card-title mb-2">Daily Site Reports &amp; Tasks</h3>
-                <p class="text-muted mb-0">Submit daily progress logs with construction photo evidence, track scope tasks, and monitor approaching or overdue deadlines.</p>
+            <div class="st-pub-module-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-eyebrow">03 / Site Logs</span>
+                    <i class="bi bi-camera text-muted"></i>
+                </div>
+                <h3 class="st-card-title mb-2">Daily Reports &amp; Tasks</h3>
+                <p class="text-muted mb-0">Record daily site progress with construction photo evidence, track assigned tasks, and surface overdue deadline alerts.</p>
             </div>
         </div>
+
         <div class="col-md-6 col-lg-4">
-            <div class="st-card h-100">
-                <span class="st-icon-badge mb-3" style="background: var(--st-danger-soft); color: var(--st-danger);">
-                    <i class="bi bi-arrow-left-right"></i>
-                </span>
-                <h3 class="st-card-title mb-2">Transfers &amp; Wastage Control</h3>
-                <p class="text-muted mb-0">Transfer surplus stock atomically between active sites and log wastage incidents with supporting evidence uploads.</p>
+            <div class="st-pub-module-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-eyebrow">04 / Accountability</span>
+                    <i class="bi bi-arrow-left-right text-muted"></i>
+                </div>
+                <h3 class="st-card-title mb-2">Transfers &amp; Wastage</h3>
+                <p class="text-muted mb-0">Move excess materials atomically between sites and record breakage or spoilage with supporting evidence attachments.</p>
             </div>
         </div>
+
         <div class="col-md-6 col-lg-4">
-            <div class="st-card h-100">
-                <span class="st-icon-badge mb-3" style="background: var(--st-purple-soft); color: var(--st-purple);">
-                    <i class="bi bi-bar-chart-line"></i>
-                </span>
-                <h3 class="st-card-title mb-2">Forecasting &amp; Multi-Site Compare</h3>
-                <p class="text-muted mb-0">Compare budget utilization, material spend, labor costs, and burn-rate projections side-by-side across projects.</p>
+            <div class="st-pub-module-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-eyebrow">05 / Oversight</span>
+                    <i class="bi bi-bar-chart-line text-muted"></i>
+                </div>
+                <h3 class="st-card-title mb-2">Budget &amp; Site Comparison</h3>
+                <p class="text-muted mb-0">Compare spend, burn-rate forecasts, material consumption, and progress percentages across multiple active sites.</p>
             </div>
         </div>
+
         <div class="col-md-6 col-lg-4">
-            <div class="st-card h-100">
-                <span class="st-icon-badge mb-3" style="background: var(--st-primary-soft); color: var(--st-primary);">
-                    <i class="bi bi-file-earmark-spreadsheet"></i>
-                </span>
-                <h3 class="st-card-title mb-2">PDF, Excel &amp; CSV Reports</h3>
-                <p class="text-muted mb-0">Export filterable material usage, labor cost, stock movement, and executive summaries in PDF, Excel, or CSV format.</p>
+            <div class="st-pub-module-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="st-eyebrow">06 / Reporting</span>
+                    <i class="bi bi-file-earmark-spreadsheet text-muted"></i>
+                </div>
+                <h3 class="st-card-title mb-2">PDF, Excel &amp; CSV Exports</h3>
+                <p class="text-muted mb-0">Generate date-filtered material usage, labor cost, stock ledger, and executive summary downloads on demand.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Intended Users Section -->
+<!-- Role Governance Section -->
 <section id="roles" class="container pb-5">
     <div class="row g-3">
         <div class="col-md-6">
-            <div class="st-card h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="st-icon-badge" style="background: var(--st-primary-soft); color: var(--st-primary);">
-                        <i class="bi bi-person-badge-fill"></i>
-                    </span>
-                    <div>
-                        <h3 class="st-card-title">Administrators</h3>
-                        <div class="text-muted" style="font-size: 12px;">Company-wide governance &amp; analytics</div>
-                    </div>
-                </div>
+            <div class="st-card st-card-accent h-100">
+                <div class="st-eyebrow mb-1">Headquarters Control</div>
+                <h3 class="st-card-title mb-2" style="font-size: 16px;">Administrator</h3>
                 <p class="text-muted mb-0">
-                    Manage users, permissions, construction projects, Site Manager assignments, material catalogs, suppliers, stock adjustments, and cross-project exports.
+                    Full system governance across all construction sites: user accounts, granular permission matrix, project budgets, Site Manager assignments, material catalogs, supplier directory, stock adjustments, and cross-project exports.
                 </p>
             </div>
         </div>
         <div class="col-md-6">
-            <div class="st-card h-100">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <span class="st-icon-badge" style="background: var(--st-success-soft); color: var(--st-success);">
-                        <i class="bi bi-hard-hat"></i>
-                    </span>
-                    <div>
-                        <h3 class="st-card-title">Site Managers</h3>
-                        <div class="text-muted" style="font-size: 12px;">Focused on assigned project sites</div>
-                    </div>
-                </div>
+            <div class="st-card h-100" style="border-top: 3px solid var(--st-ink-brand);">
+                <div class="st-eyebrow mb-1" style="color: var(--st-ink-brand);">On-Site Execution</div>
+                <h3 class="st-card-title mb-2" style="font-size: 16px;">Site Manager</h3>
                 <p class="text-muted mb-0">
-                    Log purchases, daily material usage, wastage, daily photo site reports, tasks, worker attendance, and attendance-linked wage payments.
+                    Strictly scoped to assigned project sites: records material purchases, daily material consumption, wastage incidents, daily photo progress reports, task updates, daily worker attendance, and verified daily wage payouts.
                 </p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Call to Action Strip -->
+<!-- Bottom Sign-In Strip -->
 <section class="container pb-4">
     <div class="st-card-hero d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h2 class="st-card-title mb-1" style="font-size: 18px;">Ready to manage your active sites?</h2>
-            <div class="text-muted" style="font-size: 13px;">Sign in with your account credentials and verify via email OTP.</div>
+            <div class="st-eyebrow mb-1">Authorized Personnel Access</div>
+            <h2 class="st-card-title mb-0" style="font-size: 17.5px;">Sign in with your assigned credentials and email verification code.</h2>
         </div>
-        <a class="st-btn-primary" style="height: 42px; padding: 0 22px;" asp-controller="Account" asp-action="Login">
-            <i class="bi bi-shield-lock-fill"></i>
-            <span>Sign In Now</span>
+        <a class="st-btn-dark" style="height: 42px; padding: 0 22px;" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-shield-lock-fill" style="color: #FBBF24;"></i>
+            <span>Proceed to Sign In</span>
         </a>
     </div>
 </section>

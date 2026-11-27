@@ -35,21 +35,39 @@ public interface IInventoryService
         int purchaseId,
         int actorUserId,
         CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> UpdateMinimumThresholdAsync(
+        int stockId,
+        decimal minimumQuantity,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> AdjustStockAsync(
+        int stockId,
+        decimal quantityDelta,
+        string reason,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>
 /// Atomic inventory engine handling material purchases, weighted average unit price calculation,
-/// stock reversals, and stock movement ledger tracking.
+/// threshold alerts, stock adjustments, and movement ledger tracking.
 /// </summary>
 public class InventoryService : IInventoryService
 {
     private readonly SiteTrackDbContext _context;
     private readonly IAuditService _auditService;
+    private readonly INotificationService? _notificationService;
 
-    public InventoryService(SiteTrackDbContext context, IAuditService auditService)
+    public InventoryService(
+        SiteTrackDbContext context,
+        IAuditService auditService,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _auditService = auditService;
+        _notificationService = notificationService;
     }
 
     public async Task<InventoryOperationResult> RecordPurchaseAsync(
@@ -468,6 +486,16 @@ public class InventoryService : IInventoryService
                 $"Soft-deleted purchase #{purchase.Id} and reversed {purchase.Quantity:N2} from project stock.",
                 cancellationToken);
 
+            if (stock != null)
+            {
+                await CheckAndNotifyLowStockAsync(
+                    stock.ProjectId,
+                    stock.MaterialId,
+                    stock.QuantityAvailable,
+                    stock.MinimumQuantity,
+                    cancellationToken);
+            }
+
             return new InventoryOperationResult(true, EntityId: purchase.Id);
         }
         finally
@@ -475,6 +503,199 @@ public class InventoryService : IInventoryService
             if (tx != null)
             {
                 await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> UpdateMinimumThresholdAsync(
+        int stockId,
+        decimal minimumQuantity,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (minimumQuantity < 0m)
+        {
+            return new InventoryOperationResult(false, "Minimum quantity threshold cannot be negative.");
+        }
+
+        var stock = await _context.ProjectMaterialStocks
+            .FirstOrDefaultAsync(s => s.Id == stockId, cancellationToken);
+        if (stock == null)
+        {
+            return new InventoryOperationResult(false, "Stock record not found.");
+        }
+
+        var previousMin = stock.MinimumQuantity;
+        stock.MinimumQuantity = minimumQuantity;
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _auditService.RecordAsync(
+            actorUserId,
+            "UpdateThreshold",
+            "ProjectMaterialStock",
+            stock.Id,
+            $"Updated reorder minimum from {previousMin:N2} to {minimumQuantity:N2} for project #{stock.ProjectId}, material #{stock.MaterialId}.",
+            cancellationToken);
+
+        await CheckAndNotifyLowStockAsync(
+            stock.ProjectId,
+            stock.MaterialId,
+            stock.QuantityAvailable,
+            stock.MinimumQuantity,
+            cancellationToken);
+
+        return new InventoryOperationResult(true, EntityId: stock.Id);
+    }
+
+    public async Task<InventoryOperationResult> AdjustStockAsync(
+        int stockId,
+        decimal quantityDelta,
+        string reason,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (quantityDelta == 0m)
+        {
+            return new InventoryOperationResult(false, "Adjustment delta cannot be zero.");
+        }
+
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return new InventoryOperationResult(false, "Adjustment reason is required.");
+        }
+
+        var stock = await _context.ProjectMaterialStocks
+            .FirstOrDefaultAsync(s => s.Id == stockId, cancellationToken);
+        if (stock == null)
+        {
+            return new InventoryOperationResult(false, "Stock record not found.");
+        }
+
+        var newQty = stock.QuantityAvailable + quantityDelta;
+        if (newQty < 0m)
+        {
+            return new InventoryOperationResult(
+                false,
+                $"Adjustment would leave negative stock ({newQty:N2}). Available quantity is {stock.QuantityAvailable:N2}.");
+        }
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var previousQty = stock.QuantityAvailable;
+            stock.QuantityAvailable = newQty;
+
+            var movementTotal = Math.Round(quantityDelta * stock.AverageUnitPrice, 2, MidpointRounding.AwayFromZero);
+            var trimmedReason = reason.Trim();
+
+            _context.MaterialStockMovements.Add(new MaterialStockMovement
+            {
+                ProjectId = stock.ProjectId,
+                MaterialId = stock.MaterialId,
+                MovementType = "ADJUSTMENT",
+                Quantity = quantityDelta,
+                UnitPrice = stock.AverageUnitPrice,
+                TotalPrice = movementTotal,
+                MovementDate = DateTime.UtcNow.Date,
+                Description = trimmedReason,
+                ReferenceType = "stock_adjustment",
+                ReferenceId = stock.Id,
+                RecordedById = actorUserId
+            });
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "AdjustStock",
+                "ProjectMaterialStock",
+                stock.Id,
+                $"Adjusted stock #{stock.Id} ({previousQty:N2} -> {newQty:N2}, delta {quantityDelta:+0.##;-0.##;0}): {trimmedReason}.",
+                cancellationToken);
+
+            await CheckAndNotifyLowStockAsync(
+                stock.ProjectId,
+                stock.MaterialId,
+                stock.QuantityAvailable,
+                stock.MinimumQuantity,
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: stock.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    private async Task CheckAndNotifyLowStockAsync(
+        int projectId,
+        int materialId,
+        decimal quantityAvailable,
+        decimal minimumQuantity,
+        CancellationToken cancellationToken)
+    {
+        if (_notificationService == null || quantityAvailable >= minimumQuantity)
+        {
+            return;
+        }
+
+        var projectName = await _context.Projects
+            .AsNoTracking()
+            .Where(p => p.Id == projectId)
+            .Select(p => p.ProjectName)
+            .FirstOrDefaultAsync(cancellationToken) ?? $"Project #{projectId}";
+
+        var materialInfo = await _context.Materials
+            .AsNoTracking()
+            .Where(m => m.Id == materialId)
+            .Select(m => new { m.MaterialName, m.Unit })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var materialName = materialInfo?.MaterialName ?? $"Material #{materialId}";
+        var unit = materialInfo?.Unit ?? "units";
+        var message = $"Low stock alert: {materialName} on {projectName} is at {quantityAvailable:N2} {unit} (minimum threshold: {minimumQuantity:N2} {unit}).";
+
+        var admins = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Role == "Admin" && u.Status == "Active")
+            .Select(u => new { u.Id, u.FullName, u.Email })
+            .ToListAsync(cancellationToken);
+
+        foreach (var admin in admins)
+        {
+            await _notificationService.NotifyAsync(
+                admin.Id,
+                "LowStock",
+                message,
+                "System",
+                cancellationToken: cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(admin.Email))
+            {
+                var subject = $"[SiteTrack] Low Stock Alert: {materialName} ({projectName})";
+                var htmlBody = $"<p>Hello {System.Net.WebUtility.HtmlEncode(admin.FullName)},</p><p>{System.Net.WebUtility.HtmlEncode(message)}</p><p>Please review <strong>Project Stock</strong> and arrange a purchase reorder if needed.</p>";
+                await _notificationService.QueueEmailNotificationAsync(
+                    admin.Id,
+                    "LowStock",
+                    message,
+                    subject,
+                    admin.Email,
+                    htmlBody,
+                    cancellationToken);
             }
         }
     }

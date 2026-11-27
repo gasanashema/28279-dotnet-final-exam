@@ -1,0 +1,148 @@
+@model SiteTrack.ViewModels.ProjectStockIndexViewModel
+@{
+    ViewData["Title"] = "Project Stock & Alerts";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Real-Time Inventory</div>
+        <h1 class="st-hero-title mb-1">Project Stock Levels</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Monitor site balances, reorder thresholds, low-stock alerts, and authorized physical count adjustments.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="MaterialPurchases" asp-action="Create" class="st-btn-primary">
+            <i class="bi bi-plus-circle-fill"></i> Record Purchase
+        </a>
+    </div>
+</div>
+
+<!-- Summary KPI Strip -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="st-card st-card-accent h-100">
+            <div class="st-eyebrow mb-1">Active Stock Lines</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.TotalItemsCount</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="st-card h-100" style="border-top: 3px solid @(Model.LowStockCount > 0 ? "var(--st-amber)" : "var(--st-success)");">
+            <div class="st-eyebrow mb-1">Needs Reorder</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.LowStockCount</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="st-card h-100">
+            <div class="st-eyebrow mb-1">Total Stock Valuation</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.TotalInventoryValue.ToString("N0") RWF</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Project</label>
+            <select name="projectId" class="form-select">
+                <option value="">All Accessible Sites</option>
+                @foreach (var p in Model.Projects)
+                {
+                    <option value="@p.Id" selected="@(Model.ProjectId == p.Id)">@p.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Material or Site</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search cement, PVC, Kigali..." />
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="needsReorderCheck" name="needsReorder" value="true" checked="@Model.NeedsReorder" />
+                <label class="form-check-label fw-semibold" for="needsReorderCheck" style="font-size: 13px;">Needs Reorder Only</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Material</th>
+                    <th>Status</th>
+                    <th class="text-end">Available</th>
+                    <th class="text-end">Minimum</th>
+                    <th class="text-end">Weighted Avg (RWF)</th>
+                    <th class="text-end">Valuation (RWF)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No project stock rows match the active filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Items)
+                    {
+                        var rowBg = item.QuantityAvailable <= 0m
+                            ? "background-color: #FEF2F2;"
+                            : item.IsLowStock
+                                ? "background-color: #FFFBEB;"
+                                : "";
+                        var pillClass = item.QuantityAvailable <= 0m
+                            ? "st-pill-danger"
+                            : item.IsLowStock
+                                ? "st-pill-warning"
+                                : "st-pill-success";
+                        var pillLabel = item.QuantityAvailable <= 0m
+                            ? "Depleted"
+                            : item.IsLowStock
+                                ? "Needs Reorder"
+                                : "Healthy";
+
+                        <tr style="@rowBg">
+                            <td>@item.ProjectName</td>
+                            <td>
+                                <div class="fw-semibold">@item.MaterialName</div>
+                                <div class="text-muted" style="font-size: 11.5px;">@item.CategoryName</div>
+                            </td>
+                            <td>
+                                <span class="st-pill @pillClass">@pillLabel</span>
+                            </td>
+                            <td class="text-end st-tabular fw-semibold">@item.QuantityAvailable.ToString("N2") @item.Unit</td>
+                            <td class="text-end st-tabular text-muted">@item.MinimumQuantity.ToString("N2")</td>
+                            <td class="text-end st-tabular">@item.AverageUnitPrice.ToString("N2")</td>
+                            <td class="text-end st-tabular fw-semibold">@item.StockValue.ToString("N0")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="EditThreshold" asp-route-id="@item.StockId" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        Threshold
+                                    </a>
+                                    @if (Model.CanAdjustStock)
+                                    {
+                                        <a asp-action="AdjustStock" asp-route-id="@item.StockId" class="st-btn-primary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                            Adjust
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

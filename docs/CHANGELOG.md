@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-11-27
+### Added
+- Extended `IInventoryService` / `InventoryService` with `UpdateMinimumThresholdAsync`, atomic `AdjustStockAsync` (enforcing `QuantityAvailable >= 0` and inserting `ADJUSTMENT` ledger movements), and automated Admin `LowStock` System + Email alerting via `INotificationService`.
+- `Controllers/ProjectStockController.cs`, `ViewModels/ProjectStockViewModels.cs`, and flat construction UI views in `Views/ProjectStock/` (`Index` with project filter, Needs Reorder toggle, and amber/red row highlighting; `EditThreshold`; and `AdjustStock` gated by `[RequirePermission(PermissionCatalog.CanAdjustStock)]`).
+- Sidebar **Project Stock** link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/ProjectStockTests.cs` covering non-negative adjustment bounds, `ADJUSTMENT` movement insertion, `NeedsReorder` scoping/filtering, `[RequirePermission(CanAdjustStock)]`, and Admin `LowStock` notification creation.
+
 ## [0.12.0] - 2026-11-27
 ### Added
 - `Services/InventoryService.cs` (`IInventoryService`, `InventoryService`) providing atomic database transactions for `RecordPurchaseAsync`, `UpdatePurchaseAsync`, and `DeletePurchaseAsync`: automatically upserting `project_material_stock`, recalculating weighted average unit prices across unit-price variations, inserting `IN` / reversal `ADJUSTMENT` rows in `material_stock_movements`, and blocking reversals/edits that would drive stock negative.

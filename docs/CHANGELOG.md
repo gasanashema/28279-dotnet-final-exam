@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-11-27
+### Added
+- `Controllers/WorkerTypesController.cs` and `Views/WorkerTypes/` (`Index`, `Create`, `Edit`, `Delete`), gated by `[RequirePermission(PermissionCatalog.CanManageCatalog)]`, preventing deletion while active site workers remain assigned.
+- `Controllers/SiteWorkersController.cs`, `ViewModels/LaborWorkerViewModels.cs`, and `Views/SiteWorkers/` (`Index` filterable by Worker Type/Status/Search, `Details`, `Create`, `Edit`, `Delete`, `ToggleStatus`) accessible to Admins and Site Managers, auto-prefilling `DailyRate` from `WorkerType.DefaultDailyRate` via client script and server fallback while supporting manual overrides.
+- Sidebar **Labor & Workforce** section (**Worker Types**, **Site Workers**) in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/LaborWorkersTests.cs` verifying worker type delete protection, positive `DailyRate` validation, automatic rate prefill/override, status toggling, and soft-delete hiding.
+
 ## [0.16.0] - 2026-11-27
 ### Added
 - `Services/FileUploadService.cs` (`IFileUploadService`, `FileUploadService`) validating upload extensions (`.jpg`, `.jpeg`, `.png`, `.webp`, `.pdf`) and 5 MB max file size, saving evidence securely under `wwwroot/uploads/wastage/`.

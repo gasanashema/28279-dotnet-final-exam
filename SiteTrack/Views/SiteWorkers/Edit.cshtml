@@ -1,0 +1,67 @@
+@model SiteTrack.ViewModels.SiteWorkerFormViewModel
+@{
+    ViewData["Title"] = $"Edit {Model.FullName}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Labor &amp; Payroll</div>
+        <h1 class="st-hero-title mb-0">Edit Site Worker</h1>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="st-btn-secondary">Back to Profile</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 760px;">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label fw-semibold"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label fw-semibold"></label>
+                <input asp-for="Phone" class="form-control st-tabular" />
+                <span asp-validation-for="Phone" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="WorkerTypeId" class="form-label fw-semibold"></label>
+                <select asp-for="WorkerTypeId" class="form-select">
+                    @foreach (var wt in Model.WorkerTypes)
+                    {
+                        <option value="@wt.Id">@wt.TypeName (Default @wt.DefaultDailyRate.ToString("N0") RWF)</option>
+                    }
+                </select>
+                <span asp-validation-for="WorkerTypeId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DailyRate" class="form-label fw-semibold"></label>
+                <input asp-for="DailyRate" class="form-control st-tabular" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="DailyRate" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

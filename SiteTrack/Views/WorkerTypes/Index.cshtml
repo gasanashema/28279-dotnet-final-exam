@@ -1,0 +1,79 @@
+@model SiteTrack.ViewModels.WorkerTypesIndexViewModel
+@{
+    ViewData["Title"] = "Worker Types";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Labor &amp; Payroll</div>
+        <h1 class="st-hero-title mb-1">Worker Types &amp; Standard Rates</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Define construction trade classifications and default daily wage rates for site workers (Umubyizi).
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="SiteWorkers" asp-action="Index" class="st-btn-secondary">
+            <i class="bi bi-person-badge"></i> Site Workers
+        </a>
+        <a asp-action="Create" class="st-btn-primary">
+            <i class="bi bi-plus-circle-fill"></i> New Worker Type
+        </a>
+    </div>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Worker Type or Description</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search mason, helper, steel fixer..." />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Worker Type</th>
+                    <th>Description</th>
+                    <th class="text-end">Default Daily Rate (RWF)</th>
+                    <th class="text-end">Workers</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.WorkerTypes.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No worker types found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var wt in Model.WorkerTypes)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@wt.TypeName</td>
+                            <td class="text-muted" style="font-size: 12.5px;">@(wt.Description ?? "—")</td>
+                            <td class="text-end st-tabular fw-semibold">@wt.DefaultDailyRate.ToString("N0")</td>
+                            <td class="text-end st-tabular"><span class="st-pill st-pill-dark">@wt.WorkersCount</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-controller="SiteWorkers" asp-action="Index" asp-route-workerTypeId="@wt.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">Workers</a>
+                                    <a asp-action="Edit" asp-route-id="@wt.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@wt.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px; color: var(--st-danger); border-color: var(--st-danger-border);">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

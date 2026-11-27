@@ -1,0 +1,42 @@
+@model SiteTrack.ViewModels.WorkerTypeDeleteViewModel
+@{
+    ViewData["Title"] = $"Delete {Model.WorkerType.TypeName}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Worker Type?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.WorkerType.TypeName</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            Default Daily Rate: @Model.WorkerType.DefaultDailyRate.ToString("N0") RWF
+        </div>
+    </div>
+
+    @if (Model.HasLinkedWorkers)
+    {
+        <div class="st-alert st-alert-danger mb-4">
+            <strong>Deletion Blocked:</strong> This worker type currently has
+            <strong class="st-tabular">@Model.LinkedWorkersCount</strong> active site worker(s) assigned.
+            Reassign or remove those workers before deleting this worker type.
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-controller="SiteWorkers" asp-action="Index" asp-route-workerTypeId="@Model.WorkerType.Id" class="st-btn-secondary">View Workers</a>
+            <a asp-action="Index" class="st-btn-primary">Back to Worker Types</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+            This worker type will be soft-deleted and hidden from new worker registrations.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.WorkerType.Id" method="post" class="d-flex justify-content-end gap-2">
+            @Html.AntiForgeryToken()
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+                <i class="bi bi-trash"></i> Confirm Delete
+            </button>
+        </form>
+    }
+</div>

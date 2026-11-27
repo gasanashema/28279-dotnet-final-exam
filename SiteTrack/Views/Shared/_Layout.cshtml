@@ -114,6 +114,21 @@
                     <span>Stock Movements</span>
                 </a>
 
+                <div class="st-nav-section-label mt-2">Labor &amp; Workforce</div>
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
+                {
+                    <a class="st-nav-link @(currentController == "WorkerTypes" ? "active" : "")"
+                       asp-controller="WorkerTypes" asp-action="Index">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Worker Types</span>
+                    </a>
+                }
+                <a class="st-nav-link @(currentController == "SiteWorkers" ? "active" : "")"
+                   asp-controller="SiteWorkers" asp-action="Index">
+                    <i class="bi bi-person-badge-fill"></i>
+                    <span>Site Workers</span>
+                </a>
+
                 @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
                 {
                     <div class="st-nav-section-label mt-2">Catalog &amp; Vendors</div>

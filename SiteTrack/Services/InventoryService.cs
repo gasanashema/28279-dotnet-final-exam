@@ -20,6 +20,14 @@ public record UsageInput(
     DateTime UsageDate,
     string ActivityDescription);
 
+public record TransferInput(
+    int SourceProjectId,
+    int DestinationProjectId,
+    int MaterialId,
+    decimal Quantity,
+    DateTime TransferDate,
+    string? Notes);
+
 public record InventoryOperationResult(
     bool Success,
     string? ErrorMessage = null,
@@ -69,6 +77,11 @@ public interface IInventoryService
 
     Task<InventoryOperationResult> DeleteUsageAsync(
         int usageId,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> TransferMaterialAsync(
+        TransferInput input,
         int actorUserId,
         CancellationToken cancellationToken = default);
 }
@@ -1007,6 +1020,180 @@ public class InventoryService : IInventoryService
                 cancellationToken);
 
             return new InventoryOperationResult(true, EntityId: usage.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> TransferMaterialAsync(
+        TransferInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (input.SourceProjectId == input.DestinationProjectId)
+        {
+            return new InventoryOperationResult(false, "Source project and destination project must be different.");
+        }
+
+        if (input.Quantity <= 0m)
+        {
+            return new InventoryOperationResult(false, "Transfer quantity must be greater than zero.");
+        }
+
+        var sourceProject = await _context.Projects
+            .AsNoTracking()
+            .Where(p => p.Id == input.SourceProjectId)
+            .Select(p => new { p.Id, p.ProjectName })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var destinationProject = await _context.Projects
+            .AsNoTracking()
+            .Where(p => p.Id == input.DestinationProjectId)
+            .Select(p => new { p.Id, p.ProjectName })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (sourceProject == null || destinationProject == null)
+        {
+            return new InventoryOperationResult(false, "Selected source or destination project does not exist.");
+        }
+
+        var sourceStock = await _context.ProjectMaterialStocks
+            .FirstOrDefaultAsync(
+                s => s.ProjectId == input.SourceProjectId && s.MaterialId == input.MaterialId,
+                cancellationToken);
+
+        var sourceAvailable = sourceStock?.QuantityAvailable ?? 0m;
+        if (sourceStock == null || sourceAvailable < input.Quantity)
+        {
+            return new InventoryOperationResult(
+                false,
+                $"Insufficient stock on '{sourceProject.ProjectName}'. Available: {sourceAvailable:N2}, requested: {input.Quantity:N2}.");
+        }
+
+        var unitPrice = sourceStock.AverageUnitPrice;
+        var totalValue = Math.Round(input.Quantity * unitPrice, 2, MidpointRounding.AwayFromZero);
+        var cleanedNotes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var transfer = new MaterialTransfer
+            {
+                SourceProjectId = input.SourceProjectId,
+                DestinationProjectId = input.DestinationProjectId,
+                MaterialId = input.MaterialId,
+                Quantity = input.Quantity,
+                UnitPriceSnapshot = unitPrice,
+                TransferDate = input.TransferDate.Date,
+                Notes = cleanedNotes,
+                RecordedById = actorUserId
+            };
+
+            _context.MaterialTransfers.Add(transfer);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            sourceStock.QuantityAvailable -= input.Quantity;
+
+            var destinationStock = await _context.ProjectMaterialStocks
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(
+                    s => s.ProjectId == input.DestinationProjectId && s.MaterialId == input.MaterialId,
+                    cancellationToken);
+
+            if (destinationStock == null)
+            {
+                destinationStock = new ProjectMaterialStock
+                {
+                    ProjectId = input.DestinationProjectId,
+                    MaterialId = input.MaterialId,
+                    QuantityAvailable = input.Quantity,
+                    MinimumQuantity = 10m,
+                    AverageUnitPrice = unitPrice
+                };
+                _context.ProjectMaterialStocks.Add(destinationStock);
+            }
+            else
+            {
+                if (destinationStock.IsDeleted)
+                {
+                    destinationStock.IsDeleted = false;
+                    destinationStock.DeletedAt = null;
+                    destinationStock.DeletedById = null;
+                    destinationStock.QuantityAvailable = 0m;
+                    destinationStock.AverageUnitPrice = 0m;
+                }
+
+                var prevDestQty = destinationStock.QuantityAvailable;
+                var newDestQty = prevDestQty + input.Quantity;
+                destinationStock.AverageUnitPrice = prevDestQty <= 0m
+                    ? unitPrice
+                    : Math.Round(((prevDestQty * destinationStock.AverageUnitPrice) + totalValue) / newDestQty, 2, MidpointRounding.AwayFromZero);
+                destinationStock.QuantityAvailable = newDestQty;
+            }
+
+            _context.MaterialStockMovements.AddRange(
+                new MaterialStockMovement
+                {
+                    ProjectId = input.SourceProjectId,
+                    MaterialId = input.MaterialId,
+                    MovementType = "TRANSFER_OUT",
+                    Quantity = input.Quantity,
+                    UnitPrice = unitPrice,
+                    TotalPrice = totalValue,
+                    MovementDate = input.TransferDate.Date,
+                    Description = cleanedNotes ?? $"Transfer #{transfer.Id} to {destinationProject.ProjectName}",
+                    ReferenceType = "transfer",
+                    ReferenceId = transfer.Id,
+                    RecordedById = actorUserId
+                },
+                new MaterialStockMovement
+                {
+                    ProjectId = input.DestinationProjectId,
+                    MaterialId = input.MaterialId,
+                    MovementType = "TRANSFER_IN",
+                    Quantity = input.Quantity,
+                    UnitPrice = unitPrice,
+                    TotalPrice = totalValue,
+                    MovementDate = input.TransferDate.Date,
+                    Description = cleanedNotes ?? $"Transfer #{transfer.Id} from {sourceProject.ProjectName}",
+                    ReferenceType = "transfer",
+                    ReferenceId = transfer.Id,
+                    RecordedById = actorUserId
+                });
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "Transfer",
+                "MaterialTransfer",
+                transfer.Id,
+                $"Transferred {input.Quantity:N2} of material #{input.MaterialId} from '{sourceProject.ProjectName}' to '{destinationProject.ProjectName}'.",
+                cancellationToken);
+
+            await CheckAndNotifyLowStockAsync(
+                sourceStock.ProjectId,
+                sourceStock.MaterialId,
+                sourceStock.QuantityAvailable,
+                sourceStock.MinimumQuantity,
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: transfer.Id);
         }
         finally
         {

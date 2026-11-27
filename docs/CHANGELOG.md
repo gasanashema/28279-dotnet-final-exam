@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-11-27
+### Added
+- Extended `IInventoryService` / `InventoryService` with atomic `TransferMaterialAsync`: rejects `SourceProjectId == DestinationProjectId` and insufficient source stock, deducts source `ProjectMaterialStock`, upserts destination stock with weighted average unit price recalculation, emits paired `TRANSFER_OUT` and `TRANSFER_IN` movements in `material_stock_movements`, records `AuditLogs`, and triggers source low-stock notifications.
+- `Controllers/MaterialTransfersController.cs`, `ViewModels/TransferViewModels.cs`, and flat construction UI views in `Views/MaterialTransfers/` (`Index`, `Details`, `Create`), gated by `[RequirePermission(PermissionCatalog.CanTransferMaterials)]` and project scope via `IProjectScopeService`.
+- Sidebar **Material Transfers** link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/MaterialTransferTests.cs` verifying atomic paired transfers, weighted-average recalculation on destination stock, same-project/over-stock rejection, and Site Manager source-project scoping.
+
 ## [0.14.0] - 2026-11-27
 ### Added
 - Extended `IInventoryService` / `InventoryService` with `RecordUsageAsync`, `UpdateUsageAsync`, and `DeleteUsageAsync` enforcing `QuantityUsed > 0` and `QuantityUsed <= QuantityAvailable`, deducting stock at `AverageUnitPrice`, appending `OUT` / reversal `ADJUSTMENT` movements, and triggering `LowStock` alerts via `INotificationService`.

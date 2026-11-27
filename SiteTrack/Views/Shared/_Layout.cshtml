@@ -70,6 +70,16 @@
                     <span>Projects</span>
                 </a>
 
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanRecordPurchases"))
+                {
+                    <div class="st-nav-section-label mt-2">Inventory</div>
+                    <a class="st-nav-link @(currentController == "MaterialPurchases" ? "active" : "")"
+                       asp-controller="MaterialPurchases" asp-action="Index">
+                        <i class="bi bi-cart-plus-fill"></i>
+                        <span>Material Purchases</span>
+                    </a>
+                }
+
                 @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
                 {
                     <div class="st-nav-section-label mt-2">Catalog &amp; Vendors</div>

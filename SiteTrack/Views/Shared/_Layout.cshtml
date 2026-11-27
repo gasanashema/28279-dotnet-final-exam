@@ -138,6 +138,14 @@
                     <i class="bi bi-card-checklist"></i>
                     <span>Bulk Attendance Sheet</span>
                 </a>
+                @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanApprovePayments"))
+                {
+                    <a class="st-nav-link @(currentController == "WorkerPayments" ? "active" : "")"
+                       asp-controller="WorkerPayments" asp-action="Index">
+                        <i class="bi bi-cash-stack"></i>
+                        <span>Worker Payments</span>
+                    </a>
+                }
 
                 @if (User.IsInRole("Admin") || User.HasClaim("permission", "CanManageCatalog"))
                 {

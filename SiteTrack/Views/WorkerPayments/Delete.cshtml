@@ -1,0 +1,28 @@
+@model SiteTrack.ViewModels.WorkerPaymentDetailsViewModel
+@{
+    ViewData["Title"] = $"Delete Payment #{Model.Payment.Id}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Worker Wage Payment?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.WorkerName &bull; @Model.ProjectName</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            Date: @Model.Payment.WorkDate.ToString("yyyy-MM-dd") &bull; Owed: @Model.Payment.AmountOwed.ToString("N0") RWF &bull; @Model.Payment.PaymentStatus
+        </div>
+    </div>
+
+    <p class="text-muted mb-4">
+        Confirming soft-deletes this payment record while preserving the linked attendance entry and audit logs.
+    </p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Payment.Id" method="post" class="d-flex justify-content-end gap-2">
+        @Html.AntiForgeryToken()
+        <a asp-action="Details" asp-route-id="@Model.Payment.Id" class="st-btn-secondary">Cancel</a>
+        <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+            <i class="bi bi-trash"></i> Confirm Delete
+        </button>
+    </form>
+</div>

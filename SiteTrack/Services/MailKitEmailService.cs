@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -6,7 +8,7 @@ using MimeKit;
 namespace SiteTrack.Services;
 
 /// <summary>
-/// Sends real emails via SMTP (configured for Gmail STARTTLS on port 587) using MailKit.
+/// Sends real emails via SMTP (configured for Gmail STARTTLS on port 587) using MailKit with IPv4-first resolution.
 /// </summary>
 public class MailKitEmailService : IEmailService
 {
@@ -49,12 +51,14 @@ public class MailKitEmailService : IEmailService
             message.Subject = subject;
             message.Body = new BodyBuilder { HtmlBody = htmlBody }.ToMessageBody();
 
-            using var client = new SmtpClient();
+            using var client = new SmtpClient { Timeout = 15000 };
             var secureOption = _options.Port == 465
                 ? SecureSocketOptions.SslOnConnect
                 : (_options.EnableSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto);
 
-            await client.ConnectAsync(_options.Host, _options.Port, secureOption, cancellationToken);
+            // Resolve IPv4 first to avoid Docker container IPv6 connection stall/timeouts.
+            var connectHost = await ResolvePreferredHostAsync(_options.Host, cancellationToken);
+            await client.ConnectAsync(connectHost, _options.Port, secureOption, cancellationToken);
             await client.AuthenticateAsync(_options.Username, _options.Password, cancellationToken);
             var sendRequest = new SmtpSendRequest(message);
             await client.SendAsync(FormatOptions.Default, sendRequest, cancellationToken);
@@ -67,5 +71,28 @@ public class MailKitEmailService : IEmailService
             _logger.LogError(ex, "Failed to send SMTP email to {Recipient}", toEmail);
             return new EmailSendResult(false, ex.Message);
         }
+    }
+
+    private static async Task<string> ResolvePreferredHostAsync(string host, CancellationToken cancellationToken)
+    {
+        if (IPAddress.TryParse(host, out _))
+        {
+            return host;
+        }
+
+        try
+        {
+            var ipv4 = await Dns.GetHostAddressesAsync(host, AddressFamily.InterNetwork, cancellationToken);
+            if (ipv4.Length > 0)
+            {
+                return ipv4[0].ToString();
+            }
+        }
+        catch
+        {
+            // Fall back to default host resolution if IPv4 lookup fails.
+        }
+
+        return host;
     }
 }

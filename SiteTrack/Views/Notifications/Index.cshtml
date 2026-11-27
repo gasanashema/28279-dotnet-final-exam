@@ -50,6 +50,7 @@
                     <select name="status" class="form-select">
                         <option value="">All Statuses</option>
                         <option value="Sent" selected="@(Model.Status == "Sent")">Sent</option>
+                        <option value="Queued" selected="@(Model.Status == "Queued")">Queued</option>
                         <option value="Failed" selected="@(Model.Status == "Failed")">Failed</option>
                     </select>
                 </div>
@@ -126,7 +127,12 @@
                 {
                     @foreach (var item in Model.Notifications)
                     {
-                        var statusClass = item.Status == "Sent" ? "st-pill-success" : "st-pill-danger";
+                        var statusClass = item.Status switch
+                        {
+                            "Sent" => "st-pill-success",
+                            "Queued" => "st-pill-warning",
+                            _ => "st-pill-danger"
+                        };
                         var eventClass = item.EventType switch
                         {
                             "LowStock" => "st-pill-warning",

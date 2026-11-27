@@ -18,6 +18,11 @@ public class NotificationBadgeViewComponent : ViewComponent
 
     public async Task<IViewComponentResult> InvokeAsync()
     {
+        if (HttpContext.Items.TryGetValue("CachedUnreadNotificationCount", out var cached) && cached is int cachedCount)
+        {
+            return View(cachedCount);
+        }
+
         int? userId = null;
         if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
         {

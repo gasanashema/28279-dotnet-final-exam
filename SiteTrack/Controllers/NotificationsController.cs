@@ -39,8 +39,23 @@ public class NotificationsController : Controller
     {
         var scopedUserId = GetScopedUserId();
         var notifications = await _notificationService.GetNotificationsAsync(scopedUserId, eventType, status);
-        var unreadCount = await _notificationService.GetUnreadCountAsync(scopedUserId);
-        var users = await _context.Users.OrderBy(u => u.FullName).ToListAsync();
+        var unreadCount = string.IsNullOrWhiteSpace(eventType) && string.IsNullOrWhiteSpace(status)
+            ? notifications.Count(n => !n.IsRead)
+            : await _notificationService.GetUnreadCountAsync(scopedUserId);
+
+        // Cache unread count on HttpContext so NotificationBadgeViewComponent avoids a duplicate COUNT(*) query.
+        HttpContext.Items["CachedUnreadNotificationCount"] = unreadCount;
+
+        var users = await _context.Users
+            .AsNoTracking()
+            .OrderBy(u => u.FullName)
+            .Select(u => new SiteTrack.Models.User
+            {
+                Id = u.Id,
+                FullName = u.FullName,
+                Role = u.Role
+            })
+            .ToListAsync();
 
         var vm = new NotificationsIndexViewModel
         {

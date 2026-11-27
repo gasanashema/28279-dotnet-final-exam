@@ -16,6 +16,15 @@ public interface INotificationService
         string? emailHtmlBody = null,
         CancellationToken cancellationToken = default);
 
+    Task<NotificationLog> QueueEmailNotificationAsync(
+        int userId,
+        string eventType,
+        string message,
+        string emailSubject,
+        string recipientEmail,
+        string emailHtmlBody,
+        CancellationToken cancellationToken = default);
+
     Task<List<NotificationLog>> GetNotificationsAsync(
         int? userId = null,
         string? eventType = null,
@@ -29,17 +38,22 @@ public interface INotificationService
 }
 
 /// <summary>
-/// Persists all system and email notification events to notification_logs and dispatches emails via IEmailService.
+/// Persists system and email notification events to notification_logs with optimized projection queries and async email queuing.
 /// </summary>
 public class NotificationService : INotificationService
 {
     private readonly SiteTrackDbContext _context;
     private readonly IEmailService _emailService;
+    private readonly IBackgroundEmailQueue? _emailQueue;
 
-    public NotificationService(SiteTrackDbContext context, IEmailService emailService)
+    public NotificationService(
+        SiteTrackDbContext context,
+        IEmailService emailService,
+        IBackgroundEmailQueue? emailQueue = null)
     {
         _context = context;
         _emailService = emailService;
+        _emailQueue = emailQueue;
     }
 
     public async Task<NotificationLog> NotifyAsync(
@@ -61,6 +75,7 @@ public class NotificationService : INotificationService
             if (string.IsNullOrWhiteSpace(targetEmail))
             {
                 targetEmail = await _context.Users
+                    .AsNoTracking()
                     .Where(u => u.Id == userId)
                     .Select(u => u.Email)
                     .FirstOrDefaultAsync(cancellationToken);
@@ -103,6 +118,41 @@ public class NotificationService : INotificationService
         return log;
     }
 
+    public async Task<NotificationLog> QueueEmailNotificationAsync(
+        int userId,
+        string eventType,
+        string message,
+        string emailSubject,
+        string recipientEmail,
+        string emailHtmlBody,
+        CancellationToken cancellationToken = default)
+    {
+        if (_emailQueue == null)
+        {
+            return await NotifyAsync(userId, eventType, message, "Email", emailSubject, recipientEmail, emailHtmlBody, cancellationToken);
+        }
+
+        var log = new NotificationLog
+        {
+            UserId = userId,
+            EventType = eventType,
+            Message = message,
+            Channel = "Email",
+            Status = "Queued",
+            IsRead = false,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.NotificationLogs.Add(log);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _emailQueue.EnqueueAsync(
+            new QueuedEmailNotification(log.Id, recipientEmail, emailSubject, emailHtmlBody),
+            cancellationToken);
+
+        return log;
+    }
+
     public async Task<List<NotificationLog>> GetNotificationsAsync(
         int? userId = null,
         string? eventType = null,
@@ -111,8 +161,8 @@ public class NotificationService : INotificationService
         CancellationToken cancellationToken = default)
     {
         var query = _context.NotificationLogs
+            .AsNoTracking()
             .IgnoreQueryFilters()
-            .Include(n => n.User)
             .AsQueryable();
 
         if (userId.HasValue)
@@ -130,15 +180,32 @@ public class NotificationService : INotificationService
             query = query.Where(n => n.Status == status);
         }
 
+        // Project only the needed recipient FullName instead of pulling the full User entity (password hash, etc.).
         return await query
             .OrderByDescending(n => n.CreatedAt)
             .Take(take)
+            .Select(n => new NotificationLog
+            {
+                Id = n.Id,
+                UserId = n.UserId,
+                EventType = n.EventType,
+                Message = n.Message,
+                Channel = n.Channel,
+                Status = n.Status,
+                IsRead = n.IsRead,
+                CreatedAt = n.CreatedAt,
+                User = n.User == null ? null : new User
+                {
+                    Id = n.User.Id,
+                    FullName = n.User.FullName
+                }
+            })
             .ToListAsync(cancellationToken);
     }
 
     public async Task<int> GetUnreadCountAsync(int? userId = null, CancellationToken cancellationToken = default)
     {
-        var query = _context.NotificationLogs.Where(n => !n.IsRead);
+        var query = _context.NotificationLogs.AsNoTracking().Where(n => !n.IsRead);
         if (userId.HasValue)
         {
             query = query.Where(n => n.UserId == userId.Value);

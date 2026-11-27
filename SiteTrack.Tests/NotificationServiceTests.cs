@@ -105,6 +105,27 @@ public class NotificationServiceTests
     }
 
     [Fact]
+    public async Task QueueEmailNotificationAsync_EnqueuesItemAndPersistsQueuedStatus()
+    {
+        await using var db = CreateContext(nameof(QueueEmailNotificationAsync_EnqueuesItemAndPersistsQueuedStatus));
+        await DbInitializer.SeedAsync(db);
+        var admin = await db.Users.FirstAsync(u => u.Role == "Admin");
+        var queue = new BackgroundEmailQueue();
+        var service = new NotificationService(db, new FakeEmailService(new EmailSendResult(true)), queue);
+
+        var log = await service.QueueEmailNotificationAsync(
+            admin.Id,
+            "OTP",
+            "Queued OTP",
+            "OTP Subject",
+            admin.Email,
+            "<p>123456</p>");
+
+        Assert.Equal("Queued", log.Status);
+        Assert.Equal("Email", log.Channel);
+    }
+
+    [Fact]
     public async Task MailKitEmailService_MissingCredentials_ReturnsControlledFailure()
     {
         var service = new MailKitEmailService(

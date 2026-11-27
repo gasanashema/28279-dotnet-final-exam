@@ -44,7 +44,7 @@ public interface IAuthService
 }
 
 /// <summary>
-/// Handles credential validation, cryptographic single-use expiring OTP issuance via email, and claims building.
+/// Handles credential validation, single-use expiring OTP issuance via queued Gmail SMTP, and claims building.
 /// </summary>
 public class AuthService : IAuthService
 {
@@ -63,16 +63,27 @@ public class AuthService : IAuthService
         string password,
         CancellationToken cancellationToken = default)
     {
-        var identifier = (usernameOrEmail ?? string.Empty).Trim().ToLowerInvariant();
+        var identifier = (usernameOrEmail ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(identifier) || string.IsNullOrWhiteSpace(password))
         {
             return new CredentialLoginResult(false, null, false, "Username/email and password are required.");
         }
 
+        // Direct comparison leverages MySQL/MariaDB unique indexes without full-table LOWER() scans.
         var user = await _context.Users
-            .FirstOrDefaultAsync(
-                u => u.Username.ToLower() == identifier || u.Email.ToLower() == identifier,
-                cancellationToken);
+            .AsNoTracking()
+            .Where(u => u.Username == identifier || u.Email == identifier)
+            .Select(u => new User
+            {
+                Id = u.Id,
+                FullName = u.FullName,
+                Username = u.Username,
+                Email = u.Email,
+                PasswordHash = u.PasswordHash,
+                Role = u.Role,
+                Status = u.Status
+            })
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
         {
@@ -90,7 +101,20 @@ public class AuthService : IAuthService
 
     public async Task<CredentialLoginResult> ResendOtpAsync(int userId, CancellationToken cancellationToken = default)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        var user = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new User
+            {
+                Id = u.Id,
+                FullName = u.FullName,
+                Username = u.Username,
+                Email = u.Email,
+                Role = u.Role,
+                Status = u.Status
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
         if (user == null || !string.Equals(user.Status, "Active", StringComparison.OrdinalIgnoreCase))
         {
             return new CredentialLoginResult(false, null, false, "User account is unavailable or deactivated.");
@@ -111,7 +135,20 @@ public class AuthService : IAuthService
             return new OtpVerifyResult(false, null, new(), "OTP code is required.");
         }
 
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        var user = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new User
+            {
+                Id = u.Id,
+                FullName = u.FullName,
+                Username = u.Username,
+                Email = u.Email,
+                Role = u.Role,
+                Status = u.Status
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
         if (user == null || !string.Equals(user.Status, "Active", StringComparison.OrdinalIgnoreCase))
         {
             return new OtpVerifyResult(false, null, new(), "User account is unavailable or deactivated.");
@@ -143,6 +180,7 @@ public class AuthService : IAuthService
         await _context.SaveChangesAsync(cancellationToken);
 
         var permissions = await _context.UserPermissions
+            .AsNoTracking()
             .Where(up => up.UserId == user.Id && up.IsGranted)
             .Select(up => up.PermissionKey)
             .ToListAsync(cancellationToken);
@@ -174,14 +212,23 @@ public class AuthService : IAuthService
     {
         var now = DateTime.UtcNow;
 
-        // Invalidate prior unused codes so only the newest OTP remains valid.
-        var previousUnused = await _context.OtpVerifications
-            .Where(o => o.UserId == user.Id && !o.IsUsed)
-            .ToListAsync(cancellationToken);
-
-        foreach (var oldOtp in previousUnused)
+        // Invalidate prior unused OTPs efficiently; fallback gracefully on InMemory provider.
+        if (_context.Database.IsRelational())
         {
-            oldOtp.IsUsed = true;
+            await _context.OtpVerifications
+                .Where(o => o.UserId == user.Id && !o.IsUsed)
+                .ExecuteUpdateAsync(s => s.SetProperty(o => o.IsUsed, true), cancellationToken);
+        }
+        else
+        {
+            var previousUnused = await _context.OtpVerifications
+                .Where(o => o.UserId == user.Id && !o.IsUsed)
+                .ToListAsync(cancellationToken);
+
+            foreach (var oldOtp in previousUnused)
+            {
+                oldOtp.IsUsed = true;
+            }
         }
 
         var otpCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString("D6");
@@ -206,17 +253,16 @@ public class AuthService : IAuthService
             $"<p style='color:#64748B;font-size:13px;'>This code expires in {OtpExpiryMinutes} minutes and can only be used once.</p>" +
             $"</div>";
 
-        var log = await _notificationService.NotifyAsync(
+        var log = await _notificationService.QueueEmailNotificationAsync(
             user.Id,
             "OTP",
             $"Login OTP verification email requested for {user.Username} ({user.Email}).",
-            "Email",
             "SiteTrack Login Verification Code (OTP)",
             user.Email,
             htmlBody,
             cancellationToken);
 
-        if (!string.Equals(log.Status, "Sent", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(log.Status, "Failed", StringComparison.OrdinalIgnoreCase))
         {
             return (false, log.Message);
         }

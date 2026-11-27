@@ -1,0 +1,90 @@
+@model SiteTrack.ViewModels.SiteWorkerFormViewModel
+@{
+    ViewData["Title"] = "Register Site Worker";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Labor &amp; Payroll</div>
+        <h1 class="st-hero-title mb-0">Register Site Worker (Umubyizi)</h1>
+    </div>
+    <a asp-action="Index" class="st-btn-secondary">Back to Workers</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 760px;">
+    <form asp-action="Create" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label fw-semibold"></label>
+                <input asp-for="FullName" class="form-control" placeholder="e.g., Jean Bosco Nshimiyimana" />
+                <span asp-validation-for="FullName" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label fw-semibold"></label>
+                <input asp-for="Phone" class="form-control st-tabular" placeholder="+250788..." />
+                <span asp-validation-for="Phone" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="WorkerTypeId" class="form-label fw-semibold"></label>
+                <select asp-for="WorkerTypeId" class="form-select" id="workerTypeSelect">
+                    <option value="">Select worker type...</option>
+                    @foreach (var wt in Model.WorkerTypes)
+                    {
+                        <option value="@wt.Id" data-rate="@wt.DefaultDailyRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
+                            @wt.TypeName (Default @wt.DefaultDailyRate.ToString("N0") RWF)
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="WorkerTypeId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DailyRate" class="form-label fw-semibold"></label>
+                <input asp-for="DailyRate" id="dailyRateInput" class="form-control st-tabular" type="number" step="0.01" min="0.01" />
+                <div class="form-text">Pre-filled from worker type; override if agreed rate differs.</div>
+                <span asp-validation-for="DailyRate" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Register Worker
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const typeSelect = document.getElementById('workerTypeSelect');
+            const rateInput = document.getElementById('dailyRateInput');
+            if (!typeSelect || !rateInput) return;
+
+            let userModifiedRate = false;
+            rateInput.addEventListener('input', function () {
+                userModifiedRate = rateInput.value.trim().length > 0;
+            });
+
+            typeSelect.addEventListener('change', function () {
+                const opt = typeSelect.options[typeSelect.selectedIndex];
+                const defaultRate = opt ? opt.getAttribute('data-rate') : '';
+                if (!userModifiedRate && defaultRate) {
+                    rateInput.value = defaultRate;
+                }
+            });
+        })();
+    </script>
+}

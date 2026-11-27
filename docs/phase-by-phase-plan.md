@@ -19,7 +19,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
 - [x] Phase 11: Material Purchases & Weighted Average Unit Price Engine (`v0.12.0`)
 - [x] Phase 12: Real-Time Project Stock, Low-Stock Alerts & Adjustments (`v0.13.0`)
-- [ ] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
+- [x] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
 - [ ] Phase 14: Inter-Project Material Transfers (`v0.15.0`)
 - [ ] Phase 15: Material Wastage Tracking with Supporting Evidence (`v0.16.0`)
 - [ ] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
@@ -266,7 +266,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Every purchase, usage, and adjustment appears chronologically in `StockMovements` with no edit or delete actions.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.14.0` — `RecordUsageAsync` / `UpdateUsageAsync` / `DeleteUsageAsync`, `MaterialUsageController`, strictly read-only `StockMovementsController`, views, and 50/50 passing tests.
 
 ---
 

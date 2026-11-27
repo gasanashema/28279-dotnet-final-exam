@@ -1,0 +1,57 @@
+@model SiteTrack.ViewModels.VerifyOtpViewModel
+@{
+    ViewData["Title"] = "Verify Email OTP";
+}
+
+<div class="row justify-content-center py-3">
+    <div class="col-md-7 col-lg-5">
+        <div class="st-card" style="border-radius: 16px; padding: 28px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="st-icon-badge" style="width: 42px; height: 42px; background: var(--st-primary-soft); color: var(--st-primary);">
+                    <i class="bi bi-envelope-check-fill"></i>
+                </span>
+                <div>
+                    <h1 class="st-hero-title mb-0" style="font-size: 20px;">Verify One-Time Code</h1>
+                    <div class="text-muted" style="font-size: 12.5px;">
+                        Step 2 of 2 &bull; Sent to <strong>@Model.MaskedEmail</strong>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="VerifyOtp" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="OtpCode" class="form-label fw-semibold"></label>
+                    <input asp-for="OtpCode" class="form-control st-tabular text-center fw-bold"
+                           style="font-size: 20px; letter-spacing: 6px; height: 48px;"
+                           maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" />
+                    <span asp-validation-for="OtpCode" class="text-danger" style="font-size: 12px;"></span>
+                </div>
+
+                <button type="submit" class="st-btn-primary w-100 justify-content-center mb-3" style="height: 42px;">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Verify &amp; Enter Workspace</span>
+                </button>
+            </form>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--st-border-soft) !important;">
+                <form asp-action="ResendOtp" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <button type="submit" class="st-btn-secondary" style="height: 34px; font-size: 12.5px;">
+                        <i class="bi bi-arrow-clockwise"></i> Resend OTP
+                    </button>
+                </form>
+                <a asp-action="Login" class="text-decoration-none" style="font-size: 12.5px; color: var(--st-text-muted);">
+                    Use another account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

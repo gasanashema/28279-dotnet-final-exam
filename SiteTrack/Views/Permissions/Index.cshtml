@@ -1,0 +1,78 @@
+@model SiteTrack.ViewModels.PermissionsOverviewViewModel
+@{
+    ViewData["Title"] = "Permissions Matrix";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Access Control</div>
+        <h1 class="st-hero-title mb-0">Granular Permissions Matrix</h1>
+        <div class="text-muted mt-1" style="font-size: 13px;">
+            Manage per-user operational capabilities. Permission changes take effect immediately across controllers and exports.
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Users" asp-action="Index" class="st-btn-secondary">
+            <i class="bi bi-people"></i> Users Directory
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string successMsg)
+{
+    <div class="alert alert-success border mb-3" role="alert">@successMsg</div>
+}
+
+<div class="st-table-card">
+    <div class="px-3 py-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--st-border) !important;">
+        <h2 class="st-card-title mb-0">User Access Summary</h2>
+        <span class="st-pill st-pill-info st-tabular">@Model.TotalPermissionsCount Total Permissions</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Granted Access</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Users.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No users found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@user.FullName</td>
+                            <td><code>@user.Username</code></td>
+                            <td>
+                                <span class="st-pill @(user.Role == "Admin" ? "st-pill-dark" : "st-pill-info")">@user.Role</span>
+                            </td>
+                            <td>
+                                <span class="st-pill @(user.Status == "Active" ? "st-pill-success" : "st-pill-danger")">@user.Status</span>
+                            </td>
+                            <td class="st-tabular">
+                                <span class="fw-semibold">@user.GrantedCount</span>
+                                <span class="text-muted">/ @Model.TotalPermissionsCount</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Manage" asp-route-id="@user.UserId" class="st-btn-primary" style="height: 30px; padding: 0 11px; font-size: 12px;">
+                                    <i class="bi bi-shield-lock"></i> Manage
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

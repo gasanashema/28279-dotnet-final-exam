@@ -17,11 +17,16 @@ public class UsersController : Controller
 
     private readonly SiteTrackDbContext _context;
     private readonly IAuditService _auditService;
+    private readonly IPermissionService _permissionService;
 
-    public UsersController(SiteTrackDbContext context, IAuditService auditService)
+    public UsersController(
+        SiteTrackDbContext context,
+        IAuditService auditService,
+        IPermissionService? permissionService = null)
     {
         _context = context;
         _auditService = auditService;
+        _permissionService = permissionService ?? new PermissionService(context, auditService);
     }
 
     private int? GetCurrentUserId()
@@ -156,6 +161,8 @@ public class UsersController : Controller
 
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
+
+        await _permissionService.EnsureDefaultPermissionsAsync(user.Id, user.Role);
 
         await _auditService.RecordAsync(
             GetCurrentUserId(),

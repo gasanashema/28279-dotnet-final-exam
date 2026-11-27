@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using SiteTrack.Data;
 using SiteTrack.Models;
+using SiteTrack.Security;
 
 namespace SiteTrack.Services;
 
@@ -181,11 +182,15 @@ public class AuthService : IAuthService
         otpRecord.IsUsed = true;
         await _context.SaveChangesAsync(cancellationToken);
 
-        var permissions = await _context.UserPermissions
+        var userPermissionRows = await _context.UserPermissions
             .AsNoTracking()
-            .Where(up => up.UserId == user.Id && up.IsGranted)
-            .Select(up => up.PermissionKey)
+            .Where(up => up.UserId == user.Id)
+            .Select(up => new { up.PermissionKey, up.IsGranted })
             .ToListAsync(cancellationToken);
+
+        var permissions = userPermissionRows.Count > 0
+            ? userPermissionRows.Where(up => up.IsGranted).Select(up => up.PermissionKey).ToList()
+            : PermissionCatalog.GetDefaultsForRole(user.Role).ToList();
 
         return new OtpVerifyResult(true, user, permissions, null);
     }

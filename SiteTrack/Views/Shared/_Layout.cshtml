@@ -64,6 +64,12 @@
             }
             else
             {
+                <a class="st-nav-link @(currentController == "Projects" ? "active" : "")"
+                   asp-controller="Projects" asp-action="Index">
+                    <i class="bi bi-building"></i>
+                    <span>Projects</span>
+                </a>
+
                 @if (User.IsInRole("Admin"))
                 {
                     <div class="st-nav-section-label mt-2">Administration</div>

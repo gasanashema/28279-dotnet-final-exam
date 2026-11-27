@@ -21,7 +21,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 12: Real-Time Project Stock, Low-Stock Alerts & Adjustments (`v0.13.0`)
 - [x] Phase 13: Daily Material Usage & Read-Only Stock Audit Trail (`v0.14.0`)
 - [x] Phase 14: Inter-Project Material Transfers (`v0.15.0`)
-- [ ] Phase 15: Material Wastage Tracking with Supporting Evidence (`v0.16.0`)
+- [x] Phase 15: Material Wastage Tracking with Supporting Evidence (`v0.16.0`)
 - [ ] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
 - [ ] Phase 17: Worker Attendance & Bulk Daily Attendance Sheet (`v0.18.0`)
 - [ ] Phase 18: Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement (`v0.19.0`)
@@ -299,7 +299,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Wastage records deduct project stock, display uploaded evidence on the Details view, and log a `WASTAGE` stock movement.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.16.0` — `IFileUploadService` (`wwwroot/uploads/wastage/`), `RecordWastageAsync` / `DeleteWastageAsync`, `MaterialWastageController`, `[RequirePermission(CanLogWastage)]`, image/PDF preview views, and 56/56 passing tests.
 
 ---
 

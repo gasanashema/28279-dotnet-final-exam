@@ -5,6 +5,10 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] - 2026-11-27
+### Changed
+- Updated seeded `admin` (`philbertshemagasana@gmail.com`) and `jmugisha` (`philbert.28279@auca.ac.rw`) email addresses in `DbInitializer` for live OTP testing.
+
 ## [0.6.1] - 2026-11-27
 ### Changed
 - Redesigned public landing (`Home/Index`, `Home/Privacy`) and auth pages (`Account/Login`, `VerifyOtp`, `AccessDenied`) onto a dedicated `_PublicLayout.cshtml` website shell with top navigation bar, hero section, feature grid, role cards, and Sign In CTA (removing the dashboard sidebar from unauthenticated pages).

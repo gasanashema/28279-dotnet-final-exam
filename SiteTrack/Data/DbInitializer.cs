@@ -12,6 +12,26 @@ public static class DbInitializer
     {
         if (await context.Users.IgnoreQueryFilters().AnyAsync())
         {
+            // Ensure seeded demo accounts use the configured real emails for OTP testing.
+            var existingAdmin = await context.Users.IgnoreQueryFilters()
+                .FirstOrDefaultAsync(u => u.Username == "admin" && u.Email == "admin@sitetrack.local");
+            if (existingAdmin != null)
+            {
+                existingAdmin.Email = "philbertshemagasana@gmail.com";
+            }
+
+            var existingManager = await context.Users.IgnoreQueryFilters()
+                .FirstOrDefaultAsync(u => u.Username == "jmugisha" && u.Email == "jmugisha@sitetrack.local");
+            if (existingManager != null)
+            {
+                existingManager.Email = "philbert.28279@auca.ac.rw";
+            }
+
+            if (existingAdmin != null || existingManager != null)
+            {
+                await context.SaveChangesAsync();
+            }
+
             return;
         }
 
@@ -22,7 +42,7 @@ public static class DbInitializer
         {
             FullName = "Shema Philbert Gasana",
             Username = "admin",
-            Email = "admin@sitetrack.local",
+            Email = "philbertshemagasana@gmail.com",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
             Role = "Admin",
             Phone = "+250788000001",
@@ -33,7 +53,7 @@ public static class DbInitializer
         {
             FullName = "Jean Bosco Mugisha",
             Username = "jmugisha",
-            Email = "jmugisha@sitetrack.local",
+            Email = "philbert.28279@auca.ac.rw",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("Manager@123"),
             Role = "SiteManager",
             Phone = "+250788000002",

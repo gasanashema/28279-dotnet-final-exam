@@ -1,0 +1,116 @@
+@model SiteTrack.ViewModels.StockMovementsIndexViewModel
+@{
+    ViewData["Title"] = "Stock Movement Audit Trail";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Immutable Stock Ledger</div>
+        <h1 class="st-hero-title mb-1">Stock Movement Audit Trail</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Read-only history of every IN delivery, OUT consumption, TRANSFER, WASTAGE, and ADJUSTMENT movement.
+        </p>
+    </div>
+
+    <span class="st-pill st-pill-dark">Read-Only Ledger</span>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Project</label>
+            <select name="projectId" class="form-select">
+                <option value="">All Accessible Sites</option>
+                @foreach (var p in Model.Projects)
+                {
+                    <option value="@p.Id" selected="@(Model.ProjectId == p.Id)">@p.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Material</label>
+            <select name="materialId" class="form-select">
+                <option value="">All Materials</option>
+                @foreach (var m in Model.Materials)
+                {
+                    <option value="@m.Id" selected="@(Model.MaterialId == m.Id)">@m.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Movement Type</label>
+            <select name="movementType" class="form-select">
+                <option value="">All Types</option>
+                <option value="IN" selected="@(Model.MovementType == "IN")">IN</option>
+                <option value="OUT" selected="@(Model.MovementType == "OUT")">OUT</option>
+                <option value="TRANSFER_IN" selected="@(Model.MovementType == "TRANSFER_IN")">TRANSFER_IN</option>
+                <option value="TRANSFER_OUT" selected="@(Model.MovementType == "TRANSFER_OUT")">TRANSFER_OUT</option>
+                <option value="WASTAGE" selected="@(Model.MovementType == "WASTAGE")">WASTAGE</option>
+                <option value="ADJUSTMENT" selected="@(Model.MovementType == "ADJUSTMENT")">ADJUSTMENT</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">From</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-1">
+            <label class="form-label fw-semibold" style="font-size: 12px;">To</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Project</th>
+                    <th>Material</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Total Value (RWF)</th>
+                    <th>Details &amp; Actor</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Movements.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No stock movement entries found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var m in Model.Movements)
+                    {
+                        var pill = m.MovementType switch
+                        {
+                            "IN" or "TRANSFER_IN" => "st-pill-success",
+                            "OUT" or "TRANSFER_OUT" => "st-pill-info",
+                            "WASTAGE" => "st-pill-danger",
+                            _ => "st-pill-warning"
+                        };
+                        <tr>
+                            <td class="st-tabular" style="font-size: 12px;">@m.MovementDate.ToString("yyyy-MM-dd")</td>
+                            <td><span class="st-pill @pill">@m.MovementType</span></td>
+                            <td>@m.ProjectName</td>
+                            <td class="fw-semibold">@m.MaterialName</td>
+                            <td class="text-end st-tabular fw-semibold">@m.Quantity.ToString("N2") @m.Unit</td>
+                            <td class="text-end st-tabular">@m.TotalPrice.ToString("N0")</td>
+                            <td style="font-size: 12px;">
+                                <div>@(m.Description ?? "—")</div>
+                                <div class="text-muted">By @m.RecordedByName @(string.IsNullOrWhiteSpace(m.ReferenceType) ? "" : $"({m.ReferenceType} #{m.ReferenceId})")</div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

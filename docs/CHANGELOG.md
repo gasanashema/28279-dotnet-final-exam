@@ -5,6 +5,14 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-11-27
+### Added
+- Extended `IInventoryService` / `InventoryService` with `RecordUsageAsync`, `UpdateUsageAsync`, and `DeleteUsageAsync` enforcing `QuantityUsed > 0` and `QuantityUsed <= QuantityAvailable`, deducting stock at `AverageUnitPrice`, appending `OUT` / reversal `ADJUSTMENT` movements, and triggering `LowStock` alerts via `INotificationService`.
+- `Controllers/MaterialUsageController.cs`, `ViewModels/UsageAndMovementViewModels.cs`, and flat construction UI views in `Views/MaterialUsage/` (`Index`, `Details`, `Create`, `Edit`, `Delete`), gated by `[RequirePermission(PermissionCatalog.CanRecordUsage)]` and project-scoped via `IProjectScopeService`.
+- Strictly read-only `Controllers/StockMovementsController.cs` and `Views/StockMovements/Index.cshtml` filterable by project, material, movement type, and date range (zero Create/Edit/Delete actions).
+- Sidebar links (**Material Usage**, **Stock Movements**) in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/MaterialUsageAndLedgerTests.cs` verifying read-only stock ledger enforcement, over-stock rejection, weighted-average cost deduction, safe reversal on Edit/Delete, and Site Manager scoping.
+
 ## [0.13.0] - 2026-11-27
 ### Added
 - Extended `IInventoryService` / `InventoryService` with `UpdateMinimumThresholdAsync`, atomic `AdjustStockAsync` (enforcing `QuantityAvailable >= 0` and inserting `ADJUSTMENT` ledger movements), and automated Admin `LowStock` System + Email alerting via `INotificationService`.

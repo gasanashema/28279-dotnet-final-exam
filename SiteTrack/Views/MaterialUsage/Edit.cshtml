@@ -1,0 +1,69 @@
+@model SiteTrack.ViewModels.MaterialUsageFormViewModel
+@{
+    ViewData["Title"] = $"Edit Usage #{Model.Id}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Inventory Engine</div>
+        <h1 class="st-hero-title mb-0">Edit Usage Entry #@Model.Id</h1>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="st-btn-secondary">Back to Details</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 780px;">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="ProjectId" class="form-label fw-semibold"></label>
+                <select asp-for="ProjectId" class="form-select">
+                    @foreach (var p in Model.Projects)
+                    {
+                        <option value="@p.Id">@p.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="ProjectId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaterialId" class="form-label fw-semibold"></label>
+                <select asp-for="MaterialId" class="form-select">
+                    @foreach (var m in Model.Materials)
+                    {
+                        <option value="@m.Id">@m.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="MaterialId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="QuantityUsed" class="form-label fw-semibold"></label>
+                <input asp-for="QuantityUsed" class="form-control st-tabular" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="QuantityUsed" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="UsageDate" class="form-label fw-semibold"></label>
+                <input asp-for="UsageDate" class="form-control st-tabular" type="date" />
+                <span asp-validation-for="UsageDate" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="ActivityDescription" class="form-label fw-semibold"></label>
+                <textarea asp-for="ActivityDescription" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="ActivityDescription" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Save &amp; Adjust Stock
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

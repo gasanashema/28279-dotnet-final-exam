@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-11-27
+### Added
+- `Services/ProjectScopeService.cs` (`IProjectScopeService`, `ProjectScopeService`) restricting Site Managers to active `project_managers` assignments while giving Admins full project visibility.
+- `Controllers/ProjectsController.cs` and `ViewModels/ProjectViewModels.cs` implementing full Projects CRUD (`Planning`, `Ongoing`, `Completed`, `Cancelled`), optional `Budget` tracking, `ExpectedEndDate >= StartDate` validation, `[RequirePermission(PermissionCatalog.CanManageProjects)]` guards on mutations, Assign/Remove Site Manager actions with soft-delete restore handling, and cancel/delete blocking guards when active stock movements or pending worker payments exist.
+- Flat industrial construction UI views in `Views/Projects/` (`Index`, `Details`, `Create`, `Edit`, `Delete`) and sidebar `Projects` navigation link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/ProjectAndScopeTests.cs` validating schedule constraints, strict Site Manager project isolation, cancel/delete dependency guards, and cascading soft deletion with audit logging.
+
 ## [0.8.0] - 2026-11-27
 ### Added
 - `Security/PermissionCatalog.cs` defining the 12 granular permissions (`CanManageUsers`, `CanManageProjects`, `CanManageCatalog`, `CanManageSuppliers`, `CanRecordPurchases`, `CanAdjustStock`, `CanRecordUsage`, `CanTransferMaterials`, `CanLogWastage`, `CanApprovePayments`, `CanManageTasks`, `CanExportReports`) and role defaults.

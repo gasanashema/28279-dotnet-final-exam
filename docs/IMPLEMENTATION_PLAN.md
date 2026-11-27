@@ -13,7 +13,7 @@
 - [x] `v0.6.0` — Cookie Authentication & Real Email OTP Login Flow
 - [x] `v0.7.0` — User Management CRUD & System Audit Log Baseline
 - [x] `v0.8.0` — Granular Permissions Matrix & Authorization Policies
-- [ ] `v0.9.0` — Projects CRUD, Budget Field & Site Manager Assignments
+- [x] `v0.9.0` — Projects CRUD, Budget Field & Site Manager Assignments
 - [ ] `v0.10.0` — Material Categories & Materials Catalog CRUD
 - [ ] `v0.11.0` — Supplier Directory CRUD & Purchase History
 - [ ] `v0.12.0` — Material Purchases & Weighted Average Unit Price Engine

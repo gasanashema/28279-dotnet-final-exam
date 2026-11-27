@@ -1,0 +1,131 @@
+@model SiteTrack.ViewModels.ProjectIndexViewModel
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Site Operations</div>
+        <h1 class="st-hero-title mb-1">Construction Projects</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Track active construction sites, estimated budgets, spend, and assigned Site Managers.
+        </p>
+    </div>
+
+    @if (Model.CanManageProjects)
+    {
+        <a asp-action="Create" class="st-btn-primary">
+            <i class="bi bi-plus-circle-fill"></i>
+            <span>New Project</span>
+        </a>
+    }
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Project or Location</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by project name or site location..." />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Planning" selected="@(Model.StatusFilter == "Planning")">Planning</option>
+                <option value="Ongoing" selected="@(Model.StatusFilter == "Ongoing")">Ongoing</option>
+                <option value="Completed" selected="@(Model.StatusFilter == "Completed")">Completed</option>
+                <option value="Cancelled" selected="@(Model.StatusFilter == "Cancelled")">Cancelled</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-3 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Schedule</th>
+                    <th class="text-end">Budget (RWF)</th>
+                    <th class="text-end">Tracked Spend</th>
+                    <th class="text-end">Managers</th>
+                    <th class="text-end">Open Tasks</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Projects.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            No projects match your filters or current site assignment scope.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var p in Model.Projects)
+                    {
+                        var statusPill = p.Status switch
+                        {
+                            "Ongoing" => "st-pill-success",
+                            "Planning" => "st-pill-info",
+                            "Completed" => "st-pill-dark",
+                            _ => "st-pill-danger"
+                        };
+                        var trackedSpend = p.MaterialSpend + p.LaborSpend;
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@p.Id" class="fw-semibold text-decoration-none" style="color: var(--st-ink-900);">
+                                    @p.ProjectName
+                                </a>
+                                <div class="text-muted" style="font-size: 12px;">
+                                    <i class="bi bi-geo-alt"></i> @p.Location
+                                </div>
+                            </td>
+                            <td>
+                                <span class="st-pill @statusPill">@p.Status</span>
+                            </td>
+                            <td class="st-tabular" style="font-size: 12px;">
+                                <div>@p.StartDate.ToString("yyyy-MM-dd")</div>
+                                <div class="text-muted">to @p.ExpectedEndDate.ToString("yyyy-MM-dd")</div>
+                            </td>
+                            <td class="text-end st-tabular fw-semibold">
+                                @(p.Budget.HasValue ? p.Budget.Value.ToString("N0") : "—")
+                            </td>
+                            <td class="text-end st-tabular">
+                                @trackedSpend.ToString("N0")
+                            </td>
+                            <td class="text-end st-tabular">
+                                <span class="st-pill st-pill-dark">@p.ActiveManagersCount</span>
+                            </td>
+                            <td class="text-end st-tabular">@p.OpenTasksCount</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@p.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                        View
+                                    </a>
+                                    @if (Model.CanManageProjects)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@p.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">
+                                            Edit
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@p.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px; color: var(--st-danger); border-color: var(--st-danger-border);">
+                                            Delete
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

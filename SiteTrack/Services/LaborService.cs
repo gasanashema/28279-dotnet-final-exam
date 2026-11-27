@@ -21,6 +21,17 @@ public record BulkAttendanceInput(
     DateTime WorkDate,
     IReadOnlyList<BulkAttendanceEntryInput> Entries);
 
+public record PaymentCreateInput(
+    int AttendanceId,
+    decimal? AmountPaid,
+    string PaymentStatus,
+    string? Notes);
+
+public record PaymentUpdateInput(
+    decimal AmountPaid,
+    string PaymentStatus,
+    string? Notes);
+
 public record LaborOperationResult(
     bool Success,
     string? ErrorMessage = null,
@@ -49,15 +60,42 @@ public interface ILaborService
         BulkAttendanceInput input,
         int actorUserId,
         CancellationToken cancellationToken = default);
+
+    Task<LaborOperationResult> RecordPaymentAsync(
+        PaymentCreateInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<LaborOperationResult> UpdatePaymentAsync(
+        int paymentId,
+        PaymentUpdateInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<LaborOperationResult> MarkPaymentPaidAsync(
+        int paymentId,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<LaborOperationResult> BatchSettlePaymentsAsync(
+        IReadOnlyList<int> paymentIds,
+        int actorUserId,
+        IReadOnlyList<int>? scopedProjectIds = null,
+        CancellationToken cancellationToken = default);
+
+    Task<LaborOperationResult> DeletePaymentAsync(
+        int paymentId,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>
-/// Manages construction workforce attendance operations with active-worker,
-/// duplicate-per-project-per-day, and payment-link integrity enforcement.
+/// Manages construction workforce attendance and daily wage payments with strict 1:1 PRESENT guards.
 /// </summary>
 public class LaborService : ILaborService
 {
     public static readonly string[] AllowedAttendanceStatuses = ["Present", "Absent", "Half-Day"];
+    public static readonly string[] AllowedPaymentStatuses = ["Pending", "Paid"];
 
     private readonly SiteTrackDbContext _context;
     private readonly IAuditService _auditService;
@@ -363,5 +401,255 @@ public class LaborService : ILaborService
                 await tx.DisposeAsync();
             }
         }
+    }
+
+    public async Task<LaborOperationResult> RecordPaymentAsync(
+        PaymentCreateInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!AllowedPaymentStatuses.Contains(input.PaymentStatus))
+        {
+            return new LaborOperationResult(false, "Select a valid payment status (Pending or Paid).");
+        }
+
+        var attendance = await _context.WorkerAttendances
+            .Include(a => a.Worker)
+            .FirstOrDefaultAsync(a => a.Id == input.AttendanceId, cancellationToken);
+        if (attendance == null || attendance.Worker == null)
+        {
+            return new LaborOperationResult(false, "Referenced attendance record does not exist.");
+        }
+
+        if (!string.Equals(attendance.AttendanceStatus, "Present", StringComparison.OrdinalIgnoreCase))
+        {
+            return new LaborOperationResult(
+                false,
+                $"Payment blocked: '{attendance.Worker.FullName}' has attendance status '{attendance.AttendanceStatus}' on {attendance.WorkDate:yyyy-MM-dd}. Only Present attendance records are payable.");
+        }
+
+        var existingPayment = await _context.WorkerPayments
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(p => p.AttendanceId == input.AttendanceId, cancellationToken);
+        if (existingPayment != null && !existingPayment.IsDeleted)
+        {
+            return new LaborOperationResult(
+                false,
+                $"Duplicate payment blocked: a payment already exists for attendance #{attendance.Id}.");
+        }
+
+        var dailyRate = attendance.Worker.DailyRate;
+        var amountOwed = dailyRate;
+        var resolvedPaid = input.AmountPaid ?? (input.PaymentStatus == "Paid" ? amountOwed : 0m);
+
+        if (resolvedPaid < 0m || resolvedPaid > amountOwed)
+        {
+            return new LaborOperationResult(
+                false,
+                $"Amount paid ({resolvedPaid:N2}) must be between 0 and amount owed ({amountOwed:N2}).");
+        }
+
+        var notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+        int? paidBy = input.PaymentStatus == "Paid" ? actorUserId : null;
+        WorkerPayment payment;
+
+        if (existingPayment != null)
+        {
+            existingPayment.IsDeleted = false;
+            existingPayment.DeletedAt = null;
+            existingPayment.DeletedById = null;
+            existingPayment.ProjectId = attendance.ProjectId;
+            existingPayment.WorkerId = attendance.WorkerId;
+            existingPayment.WorkDate = attendance.WorkDate;
+            existingPayment.DailyRate = dailyRate;
+            existingPayment.AmountOwed = amountOwed;
+            existingPayment.AmountPaid = resolvedPaid;
+            existingPayment.PaymentStatus = input.PaymentStatus;
+            existingPayment.PaidById = paidBy;
+            existingPayment.Notes = notes;
+            payment = existingPayment;
+        }
+        else
+        {
+            payment = new WorkerPayment
+            {
+                ProjectId = attendance.ProjectId,
+                WorkerId = attendance.WorkerId,
+                AttendanceId = attendance.Id,
+                WorkDate = attendance.WorkDate,
+                DailyRate = dailyRate,
+                AmountOwed = amountOwed,
+                AmountPaid = resolvedPaid,
+                PaymentStatus = input.PaymentStatus,
+                PaidById = paidBy,
+                Notes = notes
+            };
+            _context.WorkerPayments.Add(payment);
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _auditService.RecordAsync(
+            actorUserId,
+            "Create",
+            "WorkerPayment",
+            payment.Id,
+            $"Created {payment.PaymentStatus} wage payment #{payment.Id} for '{attendance.Worker.FullName}' (Owed: {amountOwed:N0}, Paid: {resolvedPaid:N0}).",
+            cancellationToken);
+
+        return new LaborOperationResult(true, EntityId: payment.Id, AffectedCount: 1);
+    }
+
+    public async Task<LaborOperationResult> UpdatePaymentAsync(
+        int paymentId,
+        PaymentUpdateInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!AllowedPaymentStatuses.Contains(input.PaymentStatus))
+        {
+            return new LaborOperationResult(false, "Select a valid payment status (Pending or Paid).");
+        }
+
+        var payment = await _context.WorkerPayments
+            .Include(p => p.Worker)
+            .FirstOrDefaultAsync(p => p.Id == paymentId, cancellationToken);
+        if (payment == null)
+        {
+            return new LaborOperationResult(false, "Worker payment record not found.");
+        }
+
+        if (input.AmountPaid < 0m || input.AmountPaid > payment.AmountOwed)
+        {
+            return new LaborOperationResult(
+                false,
+                $"Amount paid ({input.AmountPaid:N2}) cannot exceed amount owed ({payment.AmountOwed:N2}) or be negative.");
+        }
+
+        payment.AmountPaid = input.AmountPaid;
+        payment.PaymentStatus = input.PaymentStatus;
+        payment.PaidById = input.PaymentStatus == "Paid" ? actorUserId : null;
+        payment.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _auditService.RecordAsync(
+            actorUserId,
+            "Update",
+            "WorkerPayment",
+            payment.Id,
+            $"Updated payment #{payment.Id} for '{payment.Worker?.FullName ?? $"Worker #{payment.WorkerId}"}' ({payment.PaymentStatus}, Paid: {payment.AmountPaid:N0}).",
+            cancellationToken);
+
+        return new LaborOperationResult(true, EntityId: payment.Id, AffectedCount: 1);
+    }
+
+    public async Task<LaborOperationResult> MarkPaymentPaidAsync(
+        int paymentId,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var payment = await _context.WorkerPayments
+            .Include(p => p.Worker)
+            .FirstOrDefaultAsync(p => p.Id == paymentId, cancellationToken);
+        if (payment == null)
+        {
+            return new LaborOperationResult(false, "Worker payment record not found.");
+        }
+
+        if (string.Equals(payment.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase))
+        {
+            return new LaborOperationResult(false, "Payment is already settled as Paid.");
+        }
+
+        payment.AmountPaid = payment.AmountOwed;
+        payment.PaymentStatus = "Paid";
+        payment.PaidById = actorUserId;
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _auditService.RecordAsync(
+            actorUserId,
+            "MarkPaid",
+            "WorkerPayment",
+            payment.Id,
+            $"Settled payment #{payment.Id} for '{payment.Worker?.FullName ?? $"Worker #{payment.WorkerId}"}' ({payment.AmountPaid:N0} RWF).",
+            cancellationToken);
+
+        return new LaborOperationResult(true, EntityId: payment.Id, AffectedCount: 1);
+    }
+
+    public async Task<LaborOperationResult> BatchSettlePaymentsAsync(
+        IReadOnlyList<int> paymentIds,
+        int actorUserId,
+        IReadOnlyList<int>? scopedProjectIds = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (paymentIds == null || paymentIds.Count == 0)
+        {
+            return new LaborOperationResult(false, "Select at least one Pending payment to settle.");
+        }
+
+        var distinctIds = paymentIds.Distinct().ToList();
+        var query = _context.WorkerPayments
+            .Where(p => distinctIds.Contains(p.Id) && p.PaymentStatus == "Pending");
+
+        if (scopedProjectIds != null)
+        {
+            query = query.Where(p => scopedProjectIds.Contains(p.ProjectId));
+        }
+
+        var pending = await query.ToListAsync(cancellationToken);
+        if (pending.Count == 0)
+        {
+            return new LaborOperationResult(false, "No eligible Pending payments found for settlement.");
+        }
+
+        foreach (var p in pending)
+        {
+            p.AmountPaid = p.AmountOwed;
+            p.PaymentStatus = "Paid";
+            p.PaidById = actorUserId;
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        var totalSettled = pending.Sum(p => p.AmountPaid);
+        await _auditService.RecordAsync(
+            actorUserId,
+            "BatchSettle",
+            "WorkerPayment",
+            null,
+            $"Batch-settled {pending.Count} Pending wage payment(s) totaling {totalSettled:N0} RWF.",
+            cancellationToken);
+
+        return new LaborOperationResult(true, AffectedCount: pending.Count);
+    }
+
+    public async Task<LaborOperationResult> DeletePaymentAsync(
+        int paymentId,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var payment = await _context.WorkerPayments
+            .Include(p => p.Worker)
+            .FirstOrDefaultAsync(p => p.Id == paymentId, cancellationToken);
+        if (payment == null)
+        {
+            return new LaborOperationResult(false, "Worker payment record not found.");
+        }
+
+        _context.SoftDelete(payment, actorUserId);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await _auditService.RecordAsync(
+            actorUserId,
+            "Delete",
+            "WorkerPayment",
+            payment.Id,
+            $"Soft-deleted payment #{payment.Id} for '{payment.Worker?.FullName ?? $"Worker #{payment.WorkerId}"}'.",
+            cancellationToken);
+
+        return new LaborOperationResult(true, EntityId: payment.Id, AffectedCount: 1);
     }
 }

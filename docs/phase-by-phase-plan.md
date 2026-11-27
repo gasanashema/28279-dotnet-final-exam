@@ -12,7 +12,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 3: Base UI Shell (`_Layout`), Design Tokens & Public `Home/Index` (`v0.4.0`)
 - [x] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
 - [x] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
-- [ ] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
+- [x] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
 - [ ] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
 - [ ] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
 - [ ] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
@@ -145,7 +145,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Site Managers receive `AccessDenied` when accessing `/Users` or `/AuditLogs`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.7.0` — `IAuditService`, `AuditLogsController`, `UsersController` CRUD with duplicate/self-lock guards, `SiteTrackDbContext.SoftDelete`, and 23/23 passing tests.
 
 ---
 

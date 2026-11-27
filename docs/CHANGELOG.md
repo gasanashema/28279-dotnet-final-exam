@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-11-27
+### Added
+- Built `IAuditService` / `AuditService` and Admin-only `AuditLogsController` (`Views/AuditLogs/Index.cshtml`) recording and filtering system/auth/user audit entries.
+- Built Admin-only `UsersController` (`Index`, `Details`, `Create`, `Edit`, `ToggleStatus`, `Delete`) and Razor views with duplicate `Username`/`Email` validation, self-delete/deactivation guards, and UI-hidden soft deletion.
+- Wired `IAuditService` into `AccountController` (`Auth` login/logout events) and added Administration links (`Users`, `Audit Logs`) to `_Layout.cshtml`.
+- Added 4 xUnit tests in `SiteTrack.Tests/UsersAndAuditTests.cs` covering `[Authorize(Roles = "Admin")]`, duplicate checks, soft-delete hiding/login blocking, and self-lock prevention.
+
 ## [0.6.6] - 2026-11-27
 ### Added
 - Built `DashboardController` (`[Authorize]`), `DashboardViewModel`, and `Views/Dashboard/Index.cshtml` Command Center featuring role-scoped KPI cards, Site Health Index ring, Chart.js budget & progress visualizations, active projects progress table, stock watchlist, recent movements, pending worker payouts, and action alerts.

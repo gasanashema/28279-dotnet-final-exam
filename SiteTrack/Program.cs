@@ -24,6 +24,7 @@ builder.Services.AddSingleton<IBackgroundEmailQueue>(sp => sp.GetRequiredService
 builder.Services.AddHostedService<BackgroundEmailWorker>();
 builder.Services.AddScoped<IEmailService, MailKitEmailService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

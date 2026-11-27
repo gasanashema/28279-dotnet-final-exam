@@ -1,0 +1,102 @@
+@model SiteTrack.ViewModels.AuditLogsIndexViewModel
+@{
+    ViewData["Title"] = "System Audit Logs";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Security &amp; Compliance</div>
+        <h1 class="st-hero-title mb-1">System Audit Logs</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Immutable read-only ledger of authentication, user administration, and operational actions.
+        </p>
+    </div>
+    <span class="st-pill st-pill-dark st-tabular">@Model.Logs.Count Entry(s)</span>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Actor User</label>
+            <select name="actorUserId" class="form-select">
+                <option value="">All Users</option>
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.Id" selected="@(Model.ActorUserId == user.Id)">@user.FullName (@user.Username)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Entity</label>
+            <select name="entityName" class="form-select">
+                <option value="">All Entities</option>
+                @foreach (var name in Model.EntityNames)
+                {
+                    <option value="@name" selected="@(Model.EntityName == name)">@name</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">From</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">To</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-1 d-flex gap-1">
+            <button type="submit" class="st-btn-dark w-100 justify-content-center" title="Filter"><i class="bi bi-search"></i></button>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table">
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Actor</th>
+                    <th>Summary</th>
+                    <th class="text-end">Timestamp (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Logs.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No audit log entries match the selected filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var log in Model.Logs)
+                    {
+                        var pillClass = log.Action switch
+                        {
+                            "Create" => "st-pill-success",
+                            "SoftDelete" => "st-pill-danger",
+                            "StatusChange" => "st-pill-warning",
+                            "Auth" => "st-pill-dark",
+                            _ => "st-pill-info"
+                        };
+                        <tr>
+                            <td><span class="st-pill @pillClass">@log.Action</span></td>
+                            <td>
+                                <span class="fw-semibold">@log.EntityName</span>
+                                @if (log.EntityId.HasValue)
+                                {
+                                    <span class="text-muted st-tabular" style="font-size: 11.5px;">#@log.EntityId</span>
+                                }
+                            </td>
+                            <td>@(log.ActorUser != null ? $"{log.ActorUser.FullName} ({log.ActorUser.Username})" : "System")</td>
+                            <td>@log.Summary</td>
+                            <td class="text-end st-tabular text-muted" style="font-size: 12px;">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

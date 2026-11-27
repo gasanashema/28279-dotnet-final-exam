@@ -14,11 +14,13 @@ public class AccountController : Controller
 {
     private readonly IAuthService _authService;
     private readonly SiteTrackDbContext _context;
+    private readonly IAuditService _auditService;
 
-    public AccountController(IAuthService authService, SiteTrackDbContext context)
+    public AccountController(IAuthService authService, SiteTrackDbContext context, IAuditService auditService)
     {
         _authService = authService;
         _context = context;
+        _auditService = auditService;
     }
 
     [HttpGet]
@@ -152,6 +154,13 @@ public class AccountController : Controller
                 ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
             });
 
+        await _auditService.RecordAsync(
+            verifyResult.User.Id,
+            "Auth",
+            "User",
+            verifyResult.User.Id,
+            $"Signed in after email OTP verification ({verifyResult.User.Username}).");
+
         TempData["Success"] = $"Welcome back, {verifyResult.User.FullName}.";
         return RedirectToLocal(model.ReturnUrl);
     }
@@ -188,6 +197,11 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
+        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid))
+        {
+            await _auditService.RecordAsync(uid, "Auth", "User", uid, $"Signed out ({User.FindFirstValue("username") ?? uid.ToString()}).");
+        }
+
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignOutAsync(AuthSchemes.OtpPending);
         TempData["Success"] = "You have been signed out.";

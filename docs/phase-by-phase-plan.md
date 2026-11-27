@@ -13,7 +13,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 4: Real Gmail SMTP Service & Notification Logging (`v0.5.0`)
 - [x] Phase 5: Cookie Authentication & Real Email OTP Login Flow (`v0.6.0`)
 - [x] Phase 6: User Management CRUD & System Audit Log Baseline (`v0.7.0`)
-- [ ] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
+- [x] Phase 7: Granular Permissions Matrix & Authorization Policies (`v0.8.0`)
 - [ ] Phase 8: Projects CRUD, Budget Field & Site Manager Assignments (`v0.9.0`)
 - [ ] Phase 9: Material Categories & Materials Catalog CRUD (`v0.10.0`)
 - [ ] Phase 10: Supplier Directory CRUD & Purchase History (`v0.11.0`)
@@ -162,7 +162,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Revoking a permission from a user blocks access to the guarded action cleanly via `AccessDenied` and updates `audit_logs`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.8.0` — `PermissionCatalog`, `PermissionAuthorizationHandler` & `PermissionPolicyProvider` (`[RequirePermission]`), `IPermissionService`, `/Permissions` matrix UI, role-default seeding, OTP claim integration, and 27/27 passing tests.
 
 ---
 

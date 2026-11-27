@@ -1,0 +1,29 @@
+@model SiteTrack.ViewModels.MaterialUsageDetailsViewModel
+@{
+    ViewData["Title"] = $"Delete Usage #{Model.Usage.Id}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Usage Reversal</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Reverse &amp; Delete Usage Entry #@Model.Usage.Id?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.MaterialName &bull; @Model.ProjectName</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            Used: @Model.Usage.QuantityUsed.ToString("N2") @Model.Unit &bull; Cost: @Model.Usage.TotalCost.ToString("N0") RWF
+        </div>
+    </div>
+
+    <p class="text-muted mb-4">
+        Confirming restores <strong class="st-tabular">@Model.Usage.QuantityUsed.ToString("N2") @Model.Unit</strong> back into available site stock,
+        logs an adjustment movement entry, and soft-deletes this usage record.
+    </p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Usage.Id" method="post" class="d-flex justify-content-end gap-2">
+        @Html.AntiForgeryToken()
+        <a asp-action="Details" asp-route-id="@Model.Usage.Id" class="st-btn-secondary">Cancel</a>
+        <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+            <i class="bi bi-trash"></i> Reverse &amp; Delete
+        </button>
+    </form>
+</div>

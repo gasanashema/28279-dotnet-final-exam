@@ -13,6 +13,13 @@ public record PurchaseInput(
     decimal UnitPrice,
     DateTime PurchaseDate);
 
+public record UsageInput(
+    int ProjectId,
+    int MaterialId,
+    decimal QuantityUsed,
+    DateTime UsageDate,
+    string ActivityDescription);
+
 public record InventoryOperationResult(
     bool Success,
     string? ErrorMessage = null,
@@ -46,6 +53,22 @@ public interface IInventoryService
         int stockId,
         decimal quantityDelta,
         string reason,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> RecordUsageAsync(
+        UsageInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> UpdateUsageAsync(
+        int usageId,
+        UsageInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default);
+
+    Task<InventoryOperationResult> DeleteUsageAsync(
+        int usageId,
         int actorUserId,
         CancellationToken cancellationToken = default);
 }
@@ -631,6 +654,359 @@ public class InventoryService : IInventoryService
                 cancellationToken);
 
             return new InventoryOperationResult(true, EntityId: stock.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> RecordUsageAsync(
+        UsageInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (input.QuantityUsed <= 0m)
+        {
+            return new InventoryOperationResult(false, "Quantity used must be greater than zero.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.ActivityDescription))
+        {
+            return new InventoryOperationResult(false, "Activity description is required.");
+        }
+
+        var stock = await _context.ProjectMaterialStocks
+            .FirstOrDefaultAsync(s => s.ProjectId == input.ProjectId && s.MaterialId == input.MaterialId, cancellationToken);
+
+        var available = stock?.QuantityAvailable ?? 0m;
+        if (stock == null || available < input.QuantityUsed)
+        {
+            return new InventoryOperationResult(
+                false,
+                $"Insufficient project stock. Available quantity is {available:N2}, requested usage is {input.QuantityUsed:N2}.");
+        }
+
+        var unitPrice = stock.AverageUnitPrice;
+        var totalCost = Math.Round(input.QuantityUsed * unitPrice, 2, MidpointRounding.AwayFromZero);
+        var activity = input.ActivityDescription.Trim();
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var usage = new MaterialUsage
+            {
+                ProjectId = input.ProjectId,
+                MaterialId = input.MaterialId,
+                QuantityUsed = input.QuantityUsed,
+                UnitPrice = unitPrice,
+                TotalCost = totalCost,
+                UsageDate = input.UsageDate.Date,
+                ActivityDescription = activity,
+                RecordedById = actorUserId
+            };
+
+            _context.MaterialUsages.Add(usage);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            stock.QuantityAvailable -= input.QuantityUsed;
+
+            _context.MaterialStockMovements.Add(new MaterialStockMovement
+            {
+                ProjectId = input.ProjectId,
+                MaterialId = input.MaterialId,
+                MovementType = "OUT",
+                Quantity = input.QuantityUsed,
+                UnitPrice = unitPrice,
+                TotalPrice = totalCost,
+                MovementDate = input.UsageDate.Date,
+                Description = activity,
+                ReferenceType = "usage",
+                ReferenceId = usage.Id,
+                RecordedById = actorUserId
+            });
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "Create",
+                "MaterialUsage",
+                usage.Id,
+                $"Logged usage #{usage.Id} (Qty: {input.QuantityUsed:N2}, Cost: {totalCost:N2}) on project #{input.ProjectId}.",
+                cancellationToken);
+
+            await CheckAndNotifyLowStockAsync(
+                stock.ProjectId,
+                stock.MaterialId,
+                stock.QuantityAvailable,
+                stock.MinimumQuantity,
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: usage.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> UpdateUsageAsync(
+        int usageId,
+        UsageInput input,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (input.QuantityUsed <= 0m)
+        {
+            return new InventoryOperationResult(false, "Quantity used must be greater than zero.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.ActivityDescription))
+        {
+            return new InventoryOperationResult(false, "Activity description is required.");
+        }
+
+        var existing = await _context.MaterialUsages
+            .FirstOrDefaultAsync(u => u.Id == usageId, cancellationToken);
+        if (existing == null)
+        {
+            return new InventoryOperationResult(false, "Material usage record not found.");
+        }
+
+        var trimmedActivity = input.ActivityDescription.Trim();
+        var samePair = existing.ProjectId == input.ProjectId && existing.MaterialId == input.MaterialId;
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            ProjectMaterialStock targetStock;
+            decimal unitPrice;
+
+            if (samePair)
+            {
+                var stock = await _context.ProjectMaterialStocks
+                    .FirstOrDefaultAsync(s => s.ProjectId == existing.ProjectId && s.MaterialId == existing.MaterialId, cancellationToken);
+                if (stock == null)
+                {
+                    return new InventoryOperationResult(false, "Project stock record could not be found.");
+                }
+
+                var restoredQty = stock.QuantityAvailable + existing.QuantityUsed;
+                if (restoredQty < input.QuantityUsed)
+                {
+                    return new InventoryOperationResult(
+                        false,
+                        $"Insufficient project stock for updated usage. Maximum available with current entry reversed is {restoredQty:N2}.");
+                }
+
+                stock.QuantityAvailable = restoredQty - input.QuantityUsed;
+                targetStock = stock;
+                unitPrice = stock.AverageUnitPrice;
+
+                var delta = input.QuantityUsed - existing.QuantityUsed;
+                if (delta != 0m)
+                {
+                    _context.MaterialStockMovements.Add(new MaterialStockMovement
+                    {
+                        ProjectId = existing.ProjectId,
+                        MaterialId = existing.MaterialId,
+                        MovementType = "ADJUSTMENT",
+                        Quantity = -delta,
+                        UnitPrice = unitPrice,
+                        TotalPrice = Math.Round(-delta * unitPrice, 2, MidpointRounding.AwayFromZero),
+                        MovementDate = input.UsageDate.Date,
+                        Description = $"Adjusted usage #{existing.Id} ({existing.QuantityUsed:N2} -> {input.QuantityUsed:N2}): {trimmedActivity}",
+                        ReferenceType = "usage_edit",
+                        ReferenceId = existing.Id,
+                        RecordedById = actorUserId
+                    });
+                }
+            }
+            else
+            {
+                var newStock = await _context.ProjectMaterialStocks
+                    .FirstOrDefaultAsync(s => s.ProjectId == input.ProjectId && s.MaterialId == input.MaterialId, cancellationToken);
+                if (newStock == null || newStock.QuantityAvailable < input.QuantityUsed)
+                {
+                    return new InventoryOperationResult(
+                        false,
+                        $"Insufficient stock on target project/material. Available: {(newStock?.QuantityAvailable ?? 0m):N2}.");
+                }
+
+                var oldStock = await _context.ProjectMaterialStocks
+                    .FirstOrDefaultAsync(s => s.ProjectId == existing.ProjectId && s.MaterialId == existing.MaterialId, cancellationToken);
+                if (oldStock != null)
+                {
+                    oldStock.QuantityAvailable += existing.QuantityUsed;
+                }
+
+                _context.MaterialStockMovements.Add(new MaterialStockMovement
+                {
+                    ProjectId = existing.ProjectId,
+                    MaterialId = existing.MaterialId,
+                    MovementType = "ADJUSTMENT",
+                    Quantity = existing.QuantityUsed,
+                    UnitPrice = existing.UnitPrice,
+                    TotalPrice = existing.TotalCost,
+                    MovementDate = DateTime.UtcNow.Date,
+                    Description = $"Reversal from reassigned usage #{existing.Id}",
+                    ReferenceType = "usage_edit",
+                    ReferenceId = existing.Id,
+                    RecordedById = actorUserId
+                });
+
+                newStock.QuantityAvailable -= input.QuantityUsed;
+                targetStock = newStock;
+                unitPrice = newStock.AverageUnitPrice;
+
+                _context.MaterialStockMovements.Add(new MaterialStockMovement
+                {
+                    ProjectId = input.ProjectId,
+                    MaterialId = input.MaterialId,
+                    MovementType = "OUT",
+                    Quantity = input.QuantityUsed,
+                    UnitPrice = unitPrice,
+                    TotalPrice = Math.Round(input.QuantityUsed * unitPrice, 2, MidpointRounding.AwayFromZero),
+                    MovementDate = input.UsageDate.Date,
+                    Description = trimmedActivity,
+                    ReferenceType = "usage_edit",
+                    ReferenceId = existing.Id,
+                    RecordedById = actorUserId
+                });
+            }
+
+            existing.ProjectId = input.ProjectId;
+            existing.MaterialId = input.MaterialId;
+            existing.QuantityUsed = input.QuantityUsed;
+            existing.UnitPrice = unitPrice;
+            existing.TotalCost = Math.Round(input.QuantityUsed * unitPrice, 2, MidpointRounding.AwayFromZero);
+            existing.UsageDate = input.UsageDate.Date;
+            existing.ActivityDescription = trimmedActivity;
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "Update",
+                "MaterialUsage",
+                existing.Id,
+                $"Updated usage #{existing.Id} (Qty: {existing.QuantityUsed:N2}, Cost: {existing.TotalCost:N2}).",
+                cancellationToken);
+
+            await CheckAndNotifyLowStockAsync(
+                targetStock.ProjectId,
+                targetStock.MaterialId,
+                targetStock.QuantityAvailable,
+                targetStock.MinimumQuantity,
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: existing.Id);
+        }
+        finally
+        {
+            if (tx != null)
+            {
+                await tx.DisposeAsync();
+            }
+        }
+    }
+
+    public async Task<InventoryOperationResult> DeleteUsageAsync(
+        int usageId,
+        int actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var usage = await _context.MaterialUsages
+            .FirstOrDefaultAsync(u => u.Id == usageId, cancellationToken);
+        if (usage == null)
+        {
+            return new InventoryOperationResult(false, "Material usage record not found.");
+        }
+
+        Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+        if (_context.Database.IsRelational())
+        {
+            tx = await _context.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var stock = await _context.ProjectMaterialStocks
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(s => s.ProjectId == usage.ProjectId && s.MaterialId == usage.MaterialId, cancellationToken);
+
+            if (stock != null)
+            {
+                if (stock.IsDeleted)
+                {
+                    stock.IsDeleted = false;
+                    stock.DeletedAt = null;
+                    stock.DeletedById = null;
+                }
+
+                stock.QuantityAvailable += usage.QuantityUsed;
+            }
+
+            _context.SoftDelete(usage, actorUserId);
+
+            _context.MaterialStockMovements.Add(new MaterialStockMovement
+            {
+                ProjectId = usage.ProjectId,
+                MaterialId = usage.MaterialId,
+                MovementType = "ADJUSTMENT",
+                Quantity = usage.QuantityUsed,
+                UnitPrice = usage.UnitPrice,
+                TotalPrice = usage.TotalCost,
+                MovementDate = DateTime.UtcNow.Date,
+                Description = $"Restored stock from deleted usage #{usage.Id}",
+                ReferenceType = "usage_reversal",
+                ReferenceId = usage.Id,
+                RecordedById = actorUserId
+            });
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(cancellationToken);
+            }
+
+            await _auditService.RecordAsync(
+                actorUserId,
+                "Delete",
+                "MaterialUsage",
+                usage.Id,
+                $"Soft-deleted usage #{usage.Id} and restored {usage.QuantityUsed:N2} back to project stock.",
+                cancellationToken);
+
+            return new InventoryOperationResult(true, EntityId: usage.Id);
         }
         finally
         {

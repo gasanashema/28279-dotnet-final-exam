@@ -1,0 +1,42 @@
+@model SiteTrack.ViewModels.MaterialCategoryDeleteViewModel
+@{
+    ViewData["Title"] = $"Delete {Model.Category.CategoryName}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Material Category?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.Category.CategoryName</div>
+        <div class="text-muted" style="font-size: 12.5px;">@(Model.Category.Description ?? "No description")</div>
+    </div>
+
+    @if (Model.HasLinkedMaterials)
+    {
+        <div class="st-alert st-alert-danger mb-4">
+            <strong>Deletion Blocked:</strong> This category currently has
+            <strong class="st-tabular">@Model.LinkedMaterialsCount</strong> active material(s) linked to it.
+            Reassign or remove those materials before deleting this category.
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-controller="Materials" asp-action="Index" asp-route-categoryId="@Model.Category.Id" class="st-btn-secondary">
+                View Linked Materials
+            </a>
+            <a asp-action="Index" class="st-btn-primary">Back to Categories</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">
+            This category will be soft-deleted and hidden from catalog forms while retaining audit history.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Category.Id" method="post" class="d-flex justify-content-end gap-2">
+            @Html.AntiForgeryToken()
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+                <i class="bi bi-trash"></i> Confirm Delete
+            </button>
+        </form>
+    }
+</div>

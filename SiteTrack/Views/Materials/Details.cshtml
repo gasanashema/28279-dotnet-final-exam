@@ -1,0 +1,107 @@
+@model SiteTrack.ViewModels.MaterialDetailsViewModel
+@{
+    ViewData["Title"] = Model.Material.MaterialName;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">@Model.CategoryName</div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="st-hero-title mb-0">@Model.Material.MaterialName</h1>
+            <span class="st-pill @(Model.Material.Status == "Active" ? "st-pill-success" : "st-pill-danger")">@Model.Material.Status</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Material.Id" class="st-btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit Material
+        </a>
+        <a asp-action="Index" class="st-btn-secondary">Back to Materials</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="st-card st-card-accent h-100">
+            <div class="st-eyebrow mb-1">Reference Price</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.Material.CurrentPrice.ToString("N0") RWF</div>
+            <div class="text-muted" style="font-size: 12px;">Per @Model.Material.Unit</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="st-card h-100">
+            <div class="st-eyebrow mb-1">Total Stock Across Sites</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.TotalStockQuantity.ToString("N2")</div>
+            <div class="text-muted" style="font-size: 12px;">@Model.Material.Unit</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="st-card h-100">
+            <div class="st-eyebrow mb-1">Purchase Entries</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.PurchasesCount</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="st-card h-100">
+            <div class="st-eyebrow mb-1">Usage Logs</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.UsagesCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="st-card h-100">
+            <h2 class="st-card-title mb-3">Specifications</h2>
+            <p class="text-muted mb-3" style="font-size: 13px;">
+                @(string.IsNullOrWhiteSpace(Model.Material.Description) ? "No material notes provided." : Model.Material.Description)
+            </p>
+            <dl class="row mb-0" style="font-size: 13px;">
+                <dt class="col-sm-5 text-muted">Category</dt>
+                <dd class="col-sm-7">@Model.CategoryName</dd>
+                <dt class="col-sm-5 text-muted">Unit</dt>
+                <dd class="col-sm-7">@Model.Material.Unit</dd>
+                <dt class="col-sm-5 text-muted">Status</dt>
+                <dd class="col-sm-7">@Model.Material.Status</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="st-table-card h-100">
+            <div class="px-3 py-3 border-bottom" style="border-color: var(--st-border) !important;">
+                <h2 class="st-card-title mb-0">Site Inventory Balances</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table st-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th class="text-end">Available</th>
+                            <th class="text-end">Min Alert</th>
+                            <th class="text-end">Weighted Avg Price (RWF)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.ProjectStocks.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No project stock recorded for this material yet.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var row in Model.ProjectStocks)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@row.ProjectName</td>
+                                    <td class="text-end st-tabular">@row.QuantityAvailable.ToString("N2")</td>
+                                    <td class="text-end st-tabular text-muted">@row.MinimumQuantity.ToString("N2")</td>
+                                    <td class="text-end st-tabular fw-semibold">@row.AverageUnitPrice.ToString("N0")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+@model SiteTrack.ViewModels.MaterialFormViewModel
+@{
+    ViewData["Title"] = "New Material";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Material Catalog</div>
+        <h1 class="st-hero-title mb-0">Create Construction Material</h1>
+    </div>
+    <a asp-action="Index" class="st-btn-secondary">Back to Materials</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 760px;">
+    <form asp-action="Create" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">Select category...</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id">@cat.CategoryName</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaterialName" class="form-label fw-semibold"></label>
+                <input asp-for="MaterialName" class="form-control" placeholder="e.g., Portland Cement 50kg" />
+                <span asp-validation-for="MaterialName" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Unit" class="form-label fw-semibold"></label>
+                <input asp-for="Unit" class="form-control" placeholder="e.g., Bag, Piece, m3" />
+                <span asp-validation-for="Unit" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CurrentPrice" class="form-label fw-semibold"></label>
+                <input asp-for="CurrentPrice" class="form-control st-tabular" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="CurrentPrice" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Create Material
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

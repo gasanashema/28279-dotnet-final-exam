@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SiteTrack.Data;
@@ -7,6 +8,7 @@ using SiteTrack.ViewModels;
 
 namespace SiteTrack.Controllers;
 
+[Authorize]
 public class NotificationsController : Controller
 {
     private readonly INotificationService _notificationService;

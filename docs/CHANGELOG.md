@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-11-27
+### Added
+- Configured Cookie Authentication (`Cookies` + temporary `OtpPending` scheme) in `Program.cs` and protected `NotificationsController` with `[Authorize]`.
+- Implemented `IAuthService` and `AuthService` with BCrypt credential checks, active-user enforcement, cryptographic 6-digit single-use expiring OTP codes, and real Gmail SMTP delivery logged in `notification_logs`.
+- Built `AccountController` (`Login`, `VerifyOtp`, `ResendOtp`, `Logout`, `AccessDenied`) and matching Razor views styled per `docs/design-patterns.md`.
+- Added 5 xUnit tests in `SiteTrack.Tests/AuthServiceTests.cs` covering valid OTP login, wrong password, inactive user block, OTP reuse rejection, and OTP expiry rejection.
+
 ## [0.5.1] - 2026-11-26
 ### Fixed
 - Updated `MailKitEmailService` to use `SmtpSendRequest` with `FormatOptions.Default` for `MailKit` `5.0.0` compatibility.

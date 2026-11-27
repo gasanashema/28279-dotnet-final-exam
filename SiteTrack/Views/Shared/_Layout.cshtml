@@ -50,12 +50,7 @@
                     <span>System Policies</span>
                 </a>
 
-                <div class="st-nav-section-label mt-2">Access &amp; Monitoring</div>
-                <a class="st-nav-link @(currentController == "Notifications" ? "active" : "")"
-                   asp-controller="Notifications" asp-action="Index">
-                    <i class="bi bi-bell"></i>
-                    <span>Notifications</span>
-                </a>
+                <div class="st-nav-section-label mt-2">Access</div>
                 <a class="st-nav-link @(currentController == "Account" ? "active" : "")"
                    asp-controller="Account" asp-action="Login">
                     <i class="bi bi-box-arrow-in-right"></i>
@@ -64,8 +59,12 @@
             }
             else
             {
-                <div class="st-nav-section-label mt-2">Site Operations</div>
-                <span class="st-nav-link text-muted"><i class="bi bi-kanban"></i><span>Modules unlocking...</span></span>
+                <div class="st-nav-section-label mt-2">Monitoring</div>
+                <a class="st-nav-link @(currentController == "Notifications" ? "active" : "")"
+                   asp-controller="Notifications" asp-action="Index">
+                    <i class="bi bi-bell"></i>
+                    <span>Notifications</span>
+                </a>
             }
         </nav>
 
@@ -115,10 +114,16 @@
                         <span class="d-none d-md-inline">Quick Create</span>
                     </a>
                     @await Component.InvokeAsync("NotificationBadge")
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="st-btn-secondary" title="Sign Out">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-md-inline">Sign Out</span>
+                        </button>
+                    </form>
                 }
                 else
                 {
-                    @await Component.InvokeAsync("NotificationBadge")
                     <a class="st-btn-primary" asp-controller="Account" asp-action="Login">
                         <i class="bi bi-shield-lock"></i>
                         <span>Sign In</span>

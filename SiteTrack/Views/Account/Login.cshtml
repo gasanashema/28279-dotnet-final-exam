@@ -1,0 +1,55 @@
+@model SiteTrack.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="row justify-content-center py-3">
+    <div class="col-md-7 col-lg-5">
+        <div class="st-card" style="border-radius: 16px; padding: 28px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="st-brand-icon" style="width: 42px; height: 42px; font-size: 1.2rem;">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </span>
+                <div>
+                    <h1 class="st-hero-title mb-0" style="font-size: 20px;">Sign In to SiteTrack</h1>
+                    <div class="text-muted" style="font-size: 12.5px;">Step 1 of 2 &bull; Credential Verification</div>
+                </div>
+            </div>
+
+            <form asp-action="Login" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+                <div class="mb-3">
+                    <label asp-for="UsernameOrEmail" class="form-label fw-semibold"></label>
+                    <input asp-for="UsernameOrEmail" class="form-control" autocomplete="username" placeholder="e.g. admin or admin@sitetrack.local" />
+                    <span asp-validation-for="UsernameOrEmail" class="text-danger" style="font-size: 12px;"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label fw-semibold"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Enter your password" />
+                    <span asp-validation-for="Password" class="text-danger" style="font-size: 12px;"></span>
+                </div>
+
+                <button type="submit" class="st-btn-primary w-100 justify-content-center" style="height: 42px;">
+                    <i class="bi bi-envelope-arrow-up"></i>
+                    <span>Continue &amp; Send Email OTP</span>
+                </button>
+            </form>
+
+            <div class="st-subcard mt-4" style="font-size: 12px;">
+                <div class="fw-semibold mb-1"><i class="bi bi-info-circle text-primary me-1"></i>Two-Step Email OTP Security</div>
+                <div class="text-muted">
+                    After password validation, a single-use 6-digit OTP (valid for 5 minutes) is dispatched to your registered email via Gmail SMTP.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

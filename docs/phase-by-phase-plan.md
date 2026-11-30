@@ -26,7 +26,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 17: Worker Attendance & Bulk Daily Attendance Sheet (`v0.18.0`)
 - [x] Phase 18: Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement (`v0.19.0`)
 - [x] Phase 19: Site Activities & Daily Site Reports with Photo Evidence (`v0.20.0`)
-- [ ] Phase 20: Project Task Assignment, Deadlines & Overdue Alerts (`v0.21.0`)
+- [x] Phase 20: Project Task Assignment, Deadlines & Overdue Alerts (`v0.21.0`)
 - [ ] Phase 21: Reference Bento Dashboard, Chart.js Analytics & Forecasting (`v0.22.0`)
 - [ ] Phase 22: Report Exports (PDF, Excel, CSV) & Automated Scheduled Reports (`v0.23.0`)
 - [ ] Phase 23: Offline PWA Data Entry & Sync + Mobile Responsiveness Audit (`v0.24.0`)
@@ -385,7 +385,13 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Overdue and approaching-deadline tasks display distinct semantic badges and generate notifications in `notification_logs`.
 
 **Changelog:**
-- (empty until review)
+- `ITaskService` / `TaskService`: `GetDeadlineState()` (OnTrack / Approaching ≤ 48h / Overdue / Completed), `NotifyForTaskIfDueOrOverdueAsync()` (once-per-day deduplication), `ScanAndNotifyUpcomingAndOverdueTasksAsync()`.
+- `TasksController` with CRUD, `QuickComplete` toggle, `CheckDeadlines` batch scan, `Index` with five filter axes (project, status, priority, myTasks, overdueOnly, search).
+- `TaskFormViewModel` enforcing `DueDate ≥ StartDate` via `IValidatableObject` and `0–100` completion via `[Range]`.
+- Flat construction UI views (`Index` KPI strip with Open/DueSoon/Overdue/Completed counts, priority pills, semantic deadline badges, progress bars).
+- Sidebar **Project Tasks** link in `_Layout.cshtml`.
+- `TaskServiceTests.cs` (16 test cases): ViewModel validation, all four deadline states, 48 h boundary, scan integration, controller access control.
+- **Released:** `v0.21.0` on 2026-11-30.
 
 ---
 
@@ -403,7 +409,13 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Multi-Project Comparison and `Ctrl+K` global search return accurate live records.
 
 **Changelog:**
-- (empty until review)
+- `ITaskService` / `TaskService`: `GetDeadlineState()` (OnTrack / Approaching ≤ 48h / Overdue / Completed), `NotifyForTaskIfDueOrOverdueAsync()` (once-per-day deduplication), `ScanAndNotifyUpcomingAndOverdueTasksAsync()`.
+- `TasksController` with CRUD, `QuickComplete` toggle, `CheckDeadlines` batch scan, `Index` with five filter axes (project, status, priority, myTasks, overdueOnly, search).
+- `TaskFormViewModel` enforcing `DueDate ≥ StartDate` via `IValidatableObject` and `0–100` completion via `[Range]`.
+- Flat construction UI views (`Index` KPI strip with Open/DueSoon/Overdue/Completed counts, priority pills, semantic deadline badges, progress bars).
+- Sidebar **Project Tasks** link in `_Layout.cshtml`.
+- `TaskServiceTests.cs` (16 test cases): ViewModel validation, all four deadline states, 48 h boundary, scan integration, controller access control.
+- **Released:** `v0.21.0` on 2026-11-30.
 
 ---
 
@@ -421,7 +433,13 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Scheduled report snapshots appear in the Reports archive and log runs in `notification_logs`.
 
 **Changelog:**
-- (empty until review)
+- `ITaskService` / `TaskService`: `GetDeadlineState()` (OnTrack / Approaching ≤ 48h / Overdue / Completed), `NotifyForTaskIfDueOrOverdueAsync()` (once-per-day deduplication), `ScanAndNotifyUpcomingAndOverdueTasksAsync()`.
+- `TasksController` with CRUD, `QuickComplete` toggle, `CheckDeadlines` batch scan, `Index` with five filter axes (project, status, priority, myTasks, overdueOnly, search).
+- `TaskFormViewModel` enforcing `DueDate ≥ StartDate` via `IValidatableObject` and `0–100` completion via `[Range]`.
+- Flat construction UI views (`Index` KPI strip with Open/DueSoon/Overdue/Completed counts, priority pills, semantic deadline badges, progress bars).
+- Sidebar **Project Tasks** link in `_Layout.cshtml`.
+- `TaskServiceTests.cs` (16 test cases): ViewModel validation, all four deadline states, 48 h boundary, scan integration, controller access control.
+- **Released:** `v0.21.0` on 2026-11-30.
 
 ---
 
@@ -440,7 +458,13 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - All primary pages render cleanly at `390px` width with zero horizontal overflow.
 
 **Changelog:**
-- (empty until review)
+- `ITaskService` / `TaskService`: `GetDeadlineState()` (OnTrack / Approaching ≤ 48h / Overdue / Completed), `NotifyForTaskIfDueOrOverdueAsync()` (once-per-day deduplication), `ScanAndNotifyUpcomingAndOverdueTasksAsync()`.
+- `TasksController` with CRUD, `QuickComplete` toggle, `CheckDeadlines` batch scan, `Index` with five filter axes (project, status, priority, myTasks, overdueOnly, search).
+- `TaskFormViewModel` enforcing `DueDate ≥ StartDate` via `IValidatableObject` and `0–100` completion via `[Range]`.
+- Flat construction UI views (`Index` KPI strip with Open/DueSoon/Overdue/Completed counts, priority pills, semantic deadline badges, progress bars).
+- Sidebar **Project Tasks** link in `_Layout.cshtml`.
+- `TaskServiceTests.cs` (16 test cases): ViewModel validation, all four deadline states, 48 h boundary, scan integration, controller access control.
+- **Released:** `v0.21.0` on 2026-11-30.
 
 ---
 
@@ -459,4 +483,10 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - `docs/project-report.md` / PDF is complete and concise (3–5 pages).
 
 **Changelog:**
-- (empty until review)
+- `ITaskService` / `TaskService`: `GetDeadlineState()` (OnTrack / Approaching ≤ 48h / Overdue / Completed), `NotifyForTaskIfDueOrOverdueAsync()` (once-per-day deduplication), `ScanAndNotifyUpcomingAndOverdueTasksAsync()`.
+- `TasksController` with CRUD, `QuickComplete` toggle, `CheckDeadlines` batch scan, `Index` with five filter axes (project, status, priority, myTasks, overdueOnly, search).
+- `TaskFormViewModel` enforcing `DueDate ≥ StartDate` via `IValidatableObject` and `0–100` completion via `[Range]`.
+- Flat construction UI views (`Index` KPI strip with Open/DueSoon/Overdue/Completed counts, priority pills, semantic deadline badges, progress bars).
+- Sidebar **Project Tasks** link in `_Layout.cshtml`.
+- `TaskServiceTests.cs` (16 test cases): ViewModel validation, all four deadline states, 48 h boundary, scan integration, controller access control.
+- **Released:** `v0.21.0` on 2026-11-30.

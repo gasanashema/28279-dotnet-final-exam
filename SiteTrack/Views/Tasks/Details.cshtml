@@ -1,0 +1,70 @@
+@model SiteTrack.ViewModels.TaskDetailsViewModel
+@{
+    ViewData["Title"] = Model.Task.Title;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">@Model.ProjectName</div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="st-hero-title mb-0">@Model.Task.Title</h1>
+            <span class="st-pill @(Model.Task.Status == "Completed" ? "st-pill-success" : "st-pill-info")">@Model.Task.Status</span>
+            @if (Model.IsOverdue)
+            {
+                <span class="st-pill st-pill-danger">Overdue</span>
+            }
+            else if (Model.IsDueSoon)
+            {
+                <span class="st-pill st-pill-warning">Due Within 48h</span>
+            }
+        </div>
+        <div class="text-muted mt-1" style="font-size: 13px;">
+            Assigned to <strong>@Model.AssignedToName</strong> &bull; Created by @Model.CreatedByName
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <form asp-action="QuickComplete" asp-route-id="@Model.Task.Id" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> @(Model.Task.Status == "Completed" ? "Reopen Task" : "Mark Completed")
+            </button>
+        </form>
+        @if (Model.CanManageTasks)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Task.Id" class="st-btn-secondary">Edit</a>
+        }
+        <a asp-action="Index" class="st-btn-secondary">Back to Tasks</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="st-card st-card-accent h-100">
+            <div class="st-eyebrow mb-1">Completion Progress</div>
+            <div class="fs-4 fw-bold st-tabular">@Model.Task.CompletionPercentage%</div>
+            <div class="progress mt-2" style="height: 8px; background: var(--st-bg-subtle);">
+                <div class="progress-bar" role="progressbar" style="width: @Model.Task.CompletionPercentage%; background-color: var(--st-amber);"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="st-card h-100">
+            <div class="st-eyebrow mb-1">Schedule Window</div>
+            <div class="fs-6 fw-semibold st-tabular">@Model.Task.StartDate.ToString("yyyy-MM-dd") &rarr; @Model.Task.DueDate.ToString("yyyy-MM-dd")</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="st-card h-100">
+            <div class="st-eyebrow mb-1">Priority Level</div>
+            <div class="fs-5 fw-bold">@Model.Task.Priority</div>
+        </div>
+    </div>
+</div>
+
+<div class="st-card" style="max-width: 740px;">
+    <h2 class="st-card-title mb-2">Task Instructions &amp; Scope</h2>
+    <p class="text-muted mb-0" style="font-size: 13.5px; white-space: pre-line;">
+        @(string.IsNullOrWhiteSpace(Model.Task.Description) ? "No additional instructions specified." : Model.Task.Description)
+    </p>
+</div>

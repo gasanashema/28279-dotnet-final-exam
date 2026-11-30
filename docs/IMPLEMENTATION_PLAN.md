@@ -24,7 +24,7 @@
 - [x] `v0.17.0` — Worker Types & Site Workers (*Umubyizi*) CRUD
 - [x] `v0.18.0` — Worker Attendance & Bulk Daily Attendance Sheet
 - [x] `v0.19.0` — Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement
-- [ ] `v0.20.0` — Site Activities & Daily Site Reports with Photo Evidence
+- [x] `v0.20.0` — Site Activities & Daily Site Reports with Photo Evidence
 - [ ] `v0.21.0` — Project Task Assignment, Deadlines & Overdue Alerts
 - [ ] `v0.22.0` — Reference Bento Dashboard, Chart.js Analytics & Forecasting
 - [ ] `v0.23.0` — Report Exports (PDF, Excel, CSV) & Automated Scheduled Reports

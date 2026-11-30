@@ -1,0 +1,83 @@
+@model SiteTrack.ViewModels.DailySiteReportFormViewModel
+@{
+    ViewData["Title"] = "New Daily Site Report";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Site Operations</div>
+        <h1 class="st-hero-title mb-0">Submit Daily Site Report</h1>
+    </div>
+    <a asp-action="Index" class="st-btn-secondary">Back to Reports</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 860px;">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label asp-for="ProjectId" class="form-label fw-semibold"></label>
+                <select asp-for="ProjectId" class="form-select">
+                    <option value="">Select project...</option>
+                    @foreach (var p in Model.Projects)
+                    {
+                        <option value="@p.Id">@p.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="ProjectId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ReportDate" class="form-label fw-semibold"></label>
+                <input asp-for="ReportDate" class="form-control st-tabular" type="date" />
+                <span asp-validation-for="ReportDate" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="WorkersPresentCount" class="form-label fw-semibold"></label>
+                <input asp-for="WorkersPresentCount" class="form-control st-tabular" type="number" min="0" />
+                <span asp-validation-for="WorkersPresentCount" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="WorkCompleted" class="form-label fw-semibold"></label>
+                <textarea asp-for="WorkCompleted" rows="3" class="form-control" placeholder="Concrete pours, masonry elevation, plumbing installation completed today..."></textarea>
+                <span asp-validation-for="WorkCompleted" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="MaterialsConsumedSummary" class="form-label fw-semibold"></label>
+                <textarea asp-for="MaterialsConsumedSummary" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ChallengesEncountered" class="form-label fw-semibold"></label>
+                <textarea asp-for="ChallengesEncountered" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="col-12">
+                <label asp-for="PlannedNextDayWork" class="form-label fw-semibold"></label>
+                <textarea asp-for="PlannedNextDayWork" rows="2" class="form-control"></textarea>
+            </div>
+
+            <div class="col-md-7">
+                <label asp-for="Photos" class="form-label fw-semibold"></label>
+                <input asp-for="Photos" class="form-control" type="file" multiple accept=".jpg,.jpeg,.png,.webp" />
+                <span asp-validation-for="Photos" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="PhotoCaption" class="form-label fw-semibold"></label>
+                <input asp-for="PhotoCaption" class="form-control" placeholder="e.g., North Elevation Progress" />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Submit Report
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

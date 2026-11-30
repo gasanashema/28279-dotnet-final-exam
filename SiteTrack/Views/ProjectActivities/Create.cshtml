@@ -1,0 +1,64 @@
+@model SiteTrack.ViewModels.ProjectActivityFormViewModel
+@{
+    ViewData["Title"] = "Log Site Activity";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Site Operations</div>
+        <h1 class="st-hero-title mb-0">Log Construction Activity</h1>
+    </div>
+    <a asp-action="Index" class="st-btn-secondary">Back to Activities</a>
+</div>
+
+<div class="st-card st-card-accent" style="max-width: 760px;">
+    <form asp-action="Create" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="st-alert st-alert-danger mb-3" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none");"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="ProjectId" class="form-label fw-semibold"></label>
+                <select asp-for="ProjectId" class="form-select">
+                    <option value="">Select project...</option>
+                    @foreach (var p in Model.Projects)
+                    {
+                        <option value="@p.Id">@p.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="ProjectId" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="ActivityDate" class="form-label fw-semibold"></label>
+                <input asp-for="ActivityDate" class="form-control st-tabular" type="date" />
+                <span asp-validation-for="ActivityDate" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="ProgressPercentage" class="form-label fw-semibold"></label>
+                <input asp-for="ProgressPercentage" class="form-control st-tabular" type="number" min="0" max="100" />
+                <span asp-validation-for="ProgressPercentage" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="ActivityTitle" class="form-label fw-semibold"></label>
+                <input asp-for="ActivityTitle" class="form-control" placeholder="e.g., 2nd Floor Beam Shuttering & Steel Fixing" />
+                <span asp-validation-for="ActivityTitle" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="ActivityDescription" class="form-label fw-semibold"></label>
+                <textarea asp-for="ActivityDescription" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="ActivityDescription" class="text-danger" style="font-size: 12px;"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--st-border) !important;">
+            <a asp-action="Index" class="st-btn-secondary">Cancel</a>
+            <button type="submit" class="st-btn-primary">
+                <i class="bi bi-check2-circle"></i> Save Activity
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,100 @@
+@model SiteTrack.ViewModels.DailySiteReportsIndexViewModel
+@{
+    ViewData["Title"] = "Daily Site Reports";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Site Operations</div>
+        <h1 class="st-hero-title mb-1">Daily Site Reports</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Structured end-of-day field logs covering completed work, headcount, materials consumed, blockers, and progress photos.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="st-btn-primary">
+        <i class="bi bi-journal-plus"></i> New Site Report
+    </a>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Project</label>
+            <select name="projectId" class="form-select">
+                <option value="">All Accessible Sites</option>
+                @foreach (var p in Model.Projects)
+                {
+                    <option value="@p.Id" selected="@(Model.ProjectId == p.Id)">@p.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Work or Challenges</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search concrete, crane, rebar..." />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">From</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">To</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Report Date</th>
+                    <th>Project</th>
+                    <th>Work Completed Summary</th>
+                    <th class="text-end">Workers</th>
+                    <th class="text-end">Photos</th>
+                    <th>Author</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Reports.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No daily site reports match your filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var r in Model.Reports)
+                    {
+                        <tr>
+                            <td class="st-tabular" style="font-size: 12px;">@r.ReportDate.ToString("yyyy-MM-dd")</td>
+                            <td class="fw-semibold">@r.ProjectName</td>
+                            <td class="text-muted" style="font-size: 12.5px; max-width: 280px;">@r.WorkCompleted</td>
+                            <td class="text-end st-tabular"><span class="st-pill st-pill-dark">@r.WorkersPresentCount</span></td>
+                            <td class="text-end st-tabular">
+                                <span class="st-pill @(r.PhotosCount > 0 ? "st-pill-info" : "st-pill-dark")">
+                                    <i class="bi bi-camera"></i> @r.PhotosCount
+                                </span>
+                            </td>
+                            <td style="font-size: 12.5px;">@r.RecordedByName</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@r.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">View</a>
+                                    <a asp-action="Edit" asp-route-id="@r.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@r.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px; color: var(--st-danger); border-color: var(--st-danger-border);">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

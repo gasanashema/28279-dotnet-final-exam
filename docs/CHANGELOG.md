@@ -5,6 +5,13 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-11-30
+### Added
+- `Controllers/ProjectActivitiesController.cs` and `Views/ProjectActivities/` (`Index`, `Details`, `Create`, `Edit`, `Delete`), project-scoped via `IProjectScopeService`, tracking field progress (`0–100%`) with semantic progress bars and audit logging.
+- `Controllers/DailySiteReportsController.cs`, `ViewModels/SiteOpsViewModels.cs`, and `Views/DailySiteReports/` (`Index`, `Details` with photo evidence gallery + photo removal, `Create`, `Edit`, `Delete`) reusing `IFileUploadService` (`wwwroot/uploads/reports/`, image-only `.jpg/.jpeg/.png/.webp` up to 5 MB).
+- Sidebar navigation links (**Site Activities**, **Daily Site Reports**) in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/SiteOperationsTests.cs` validating `0–100%` integer progress bounds, image-only photo upload extension/size enforcement, multi-photo persistence, and Site Manager project isolation.
+
 ## [0.19.0] - 2026-11-27
 ### Added
 - Extended `ILaborService` / `LaborService` with daily wage payment operations (`RecordPaymentAsync`, `UpdatePaymentAsync`, `MarkPaymentPaidAsync`, `BatchSettlePaymentsAsync`, `DeletePaymentAsync`) enforcing strict 1:1 `Present` attendance validation, `AmountPaid <= AmountOwed`, pre-filled `DailyRate` / `AmountOwed`, and `Pending -> Paid` settlement tracking `PaidById`.

@@ -1,0 +1,92 @@
+@model SiteTrack.ViewModels.DailySiteReportDetailsViewModel
+@{
+    ViewData["Title"] = $"Site Report - {Model.Report.ReportDate:yyyy-MM-dd}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">@Model.ProjectName</div>
+        <h1 class="st-hero-title mb-0">Daily Site Report &mdash; <span class="st-tabular">@Model.Report.ReportDate.ToString("yyyy-MM-dd")</span></h1>
+        <div class="text-muted mt-1" style="font-size: 13px;">
+            Submitted by @Model.RecordedByName &bull; <strong class="st-tabular">@Model.Report.WorkersPresentCount</strong> workers on site
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Report.Id" class="st-btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit / Upload Photos
+        </a>
+        <a asp-action="Index" class="st-btn-secondary">Back to Reports</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="st-card st-card-accent h-100">
+            <h2 class="st-card-title mb-2">Work Completed</h2>
+            <p class="text-muted mb-3" style="font-size: 13.5px; white-space: pre-line;">@Model.Report.WorkCompleted</p>
+
+            <h3 class="st-card-title mb-2" style="font-size: 14px;">Materials Consumed Summary</h3>
+            <p class="text-muted mb-0" style="font-size: 13px; white-space: pre-line;">
+                @(string.IsNullOrWhiteSpace(Model.Report.MaterialsConsumedSummary) ? "None noted." : Model.Report.MaterialsConsumedSummary)
+            </p>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="st-card h-100">
+            <h2 class="st-card-title mb-2">Challenges Encountered</h2>
+            <p class="text-muted mb-3" style="font-size: 13.5px; white-space: pre-line;">
+                @(string.IsNullOrWhiteSpace(Model.Report.ChallengesEncountered) ? "No blockers reported." : Model.Report.ChallengesEncountered)
+            </p>
+
+            <h3 class="st-card-title mb-2" style="font-size: 14px;">Planned Next-Day Work</h3>
+            <p class="text-muted mb-0" style="font-size: 13px; white-space: pre-line;">
+                @(string.IsNullOrWhiteSpace(Model.Report.PlannedNextDayWork) ? "No plan recorded." : Model.Report.PlannedNextDayWork)
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Photo Gallery -->
+<div class="st-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--st-border) !important;">
+        <h2 class="st-card-title mb-0">Construction Progress Photo Gallery (@Model.Photos.Count)</h2>
+        <a asp-action="Edit" asp-route-id="@Model.Report.Id" class="st-btn-secondary" style="height: 30px; padding: 0 10px; font-size: 12px;">
+            <i class="bi bi-plus-lg"></i> Add Photos
+        </a>
+    </div>
+
+    @if (Model.Photos.Count == 0)
+    {
+        <div class="text-center py-4 text-muted" style="font-size: 13px;">
+            No construction progress photos were attached to this report.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var photo in Model.Photos)
+            {
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="border rounded-2 p-2 h-100 d-flex flex-column justify-content-between" style="background: var(--st-bg-subtle); border-color: var(--st-border) !important;">
+                        <a href="@photo.FilePath" target="_blank" rel="noopener noreferrer" class="d-block mb-2 text-center">
+                            <img src="@photo.FilePath" alt="@(photo.Caption ?? "Progress photo")" class="img-fluid rounded-1" style="height: 170px; width: 100%; object-fit: cover;" />
+                        </a>
+                        @if (!string.IsNullOrWhiteSpace(photo.Caption))
+                        {
+                            <div class="text-muted mb-2" style="font-size: 12px;">@photo.Caption</div>
+                        }
+                        <form asp-action="RemovePhoto" asp-route-id="@Model.Report.Id" method="post" class="text-end">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="photoId" value="@photo.Id" />
+                            <button type="submit" class="st-btn-secondary" style="height: 26px; padding: 0 8px; font-size: 11.5px; color: var(--st-danger); border-color: var(--st-danger-border);">
+                                Remove
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

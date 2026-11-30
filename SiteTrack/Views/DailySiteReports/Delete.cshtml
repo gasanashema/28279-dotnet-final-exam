@@ -1,0 +1,28 @@
+@model SiteTrack.ViewModels.DailySiteReportDetailsViewModel
+@{
+    ViewData["Title"] = $"Delete Site Report #{Model.Report.Id}";
+}
+
+<div class="st-card" style="max-width: 620px; border-top: 3px solid var(--st-danger);">
+    <div class="st-eyebrow mb-1" style="color: var(--st-danger);">Confirm Deletion</div>
+    <h1 class="st-hero-title mb-2" style="font-size: 20px;">Remove Daily Site Report?</h1>
+
+    <div class="st-subcard mb-3">
+        <div class="fw-semibold">@Model.ProjectName &bull; @Model.Report.ReportDate.ToString("yyyy-MM-dd")</div>
+        <div class="text-muted st-tabular" style="font-size: 12.5px;">
+            @Model.Photos.Count attached photo(s) &bull; Author: @Model.RecordedByName
+        </div>
+    </div>
+
+    <p class="text-muted mb-4">
+        Confirming soft-deletes this daily report and its attached gallery entries while preserving system audit logs.
+    </p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Report.Id" method="post" class="d-flex justify-content-end gap-2">
+        @Html.AntiForgeryToken()
+        <a asp-action="Details" asp-route-id="@Model.Report.Id" class="st-btn-secondary">Cancel</a>
+        <button type="submit" class="st-btn-primary" style="background-color: var(--st-danger); border-color: var(--st-danger);">
+            <i class="bi bi-trash"></i> Confirm Delete
+        </button>
+    </form>
+</div>

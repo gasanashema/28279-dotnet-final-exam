@@ -69,6 +69,16 @@
                     <i class="bi bi-building"></i>
                     <span>Projects</span>
                 </a>
+                <a class="st-nav-link @(currentController == "ProjectActivities" ? "active" : "")"
+                   asp-controller="ProjectActivities" asp-action="Index">
+                    <i class="bi bi-activity"></i>
+                    <span>Site Activities</span>
+                </a>
+                <a class="st-nav-link @(currentController == "DailySiteReports" ? "active" : "")"
+                   asp-controller="DailySiteReports" asp-action="Index">
+                    <i class="bi bi-journal-richtext"></i>
+                    <span>Daily Site Reports</span>
+                </a>
 
                 <div class="st-nav-section-label mt-2">Inventory</div>
                 <a class="st-nav-link @(currentController == "ProjectStock" ? "active" : "")"
@@ -206,10 +216,6 @@
         </nav>
 
         <div class="st-sidebar-footer">
-            <div class="st-sidebar-card">
-                <div class="fw-semibold" style="font-size: 12.5px;">SiteTrack Construction</div>
-                <div class="text-muted" style="font-size: 11px;">AUCA • ASP.NET Core MVC</div>
-            </div>
 
             <div class="st-sidebar-card d-flex align-items-center gap-2">
                 <span class="st-avatar-circle">@displayName[..1].ToUpperInvariant()</span>

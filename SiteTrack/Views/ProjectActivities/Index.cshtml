@@ -1,0 +1,109 @@
+@model SiteTrack.ViewModels.ProjectActivitiesIndexViewModel
+@{
+    ViewData["Title"] = "Site Activities";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="st-eyebrow mb-1">Site Operations</div>
+        <h1 class="st-hero-title mb-1">Construction Site Activities</h1>
+        <p class="text-muted mb-0" style="font-size: 13px;">
+            Track daily construction work items, field milestones, and verified 0–100% completion progress.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="st-btn-primary">
+        <i class="bi bi-plus-circle-fill"></i> Log Site Activity
+    </a>
+</div>
+
+<div class="st-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Project</label>
+            <select name="projectId" class="form-select">
+                <option value="">All Accessible Sites</option>
+                @foreach (var p in Model.Projects)
+                {
+                    <option value="@p.Id" selected="@(Model.ProjectId == p.Id)">@p.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold" style="font-size: 12px;">Search Title or Notes</label>
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search slab pour, masonry..." />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">From</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label fw-semibold" style="font-size: 12px;">To</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="st-btn-dark flex-grow-1 justify-content-center">Filter</button>
+            <a asp-action="Index" class="st-btn-secondary" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="st-table-card">
+    <div class="table-responsive">
+        <table class="table st-table mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Activity</th>
+                    <th>Project</th>
+                    <th style="width: 190px;">Progress (%)</th>
+                    <th>Logged By</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Activities.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No site activities match your filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var a in Model.Activities)
+                    {
+                        <tr>
+                            <td class="st-tabular" style="font-size: 12px;">@a.ActivityDate.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@a.Id" class="fw-semibold text-decoration-none" style="color: var(--st-ink-900);">
+                                    @a.ActivityTitle
+                                </a>
+                                @if (!string.IsNullOrWhiteSpace(a.ActivityDescription))
+                                {
+                                    <div class="text-muted" style="font-size: 12px; max-width: 300px;">@a.ActivityDescription</div>
+                                }
+                            </td>
+                            <td>@a.ProjectName</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px; background: var(--st-bg-subtle);">
+                                        <div class="progress-bar" role="progressbar" style="width: @a.ProgressPercentage%; background-color: var(--st-amber);"></div>
+                                    </div>
+                                    <span class="st-tabular fw-semibold" style="font-size: 12px;">@a.ProgressPercentage%</span>
+                                </div>
+                            </td>
+                            <td style="font-size: 12.5px;">@a.RecordedByName</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@a.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">View</a>
+                                    <a asp-action="Edit" asp-route-id="@a.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px;">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@a.Id" class="st-btn-secondary" style="height: 30px; padding: 0 9px; font-size: 12px; color: var(--st-danger); border-color: var(--st-danger-border);">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

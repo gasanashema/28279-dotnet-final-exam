@@ -5,6 +5,15 @@ All notable changes to **SiteTrack Construction Manager** will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-11-30
+### Added
+- `Services/TaskService.cs` (`ITaskService`, `TaskService`) with `GetDeadlineState()` returning `OnTrack / Approaching (≤ 48 h) / Overdue / Completed`, `NotifyForTaskIfDueOrOverdueAsync()` with once-per-day deduplication via `INotificationService` (system + email alerts), and `ScanAndNotifyUpcomingAndOverdueTasksAsync()` for batch deadline scanning.
+- `Controllers/TasksController.cs` with full CRUD (`Index`, `Details`, `Create`, `Edit`, `Delete`), `QuickComplete` toggle (Completed ↔ InProgress), `CheckDeadlines` batch scan; `Index` filterable by project, status, priority, "My Tasks", overdue-only, and free-text search; write actions gated by `[RequirePermission(PermissionCatalog.CanManageTasks)]`.
+- `ViewModels/TaskViewModels.cs` — `TaskFormViewModel` (IValidatableObject: DueDate ≥ StartDate, CompletionPercentage 0–100), `ProjectTaskListItemViewModel`, `TasksIndexViewModel` (KPI counts: Open, DueSoon, Overdue, Completed), `TaskDetailsViewModel`.
+- Flat construction UI views in `Views/Tasks/` (`Index` with KPI strip, priority pills, overdue/due-soon badges, progress bars; `Details`; `Create`; `Edit`; `Delete`).
+- Sidebar **Project Tasks** link in `Views/Shared/_Layout.cshtml`.
+- `SiteTrack.Tests/TaskServiceTests.cs` covering `CompletionPercentage` bounds, `DueDate ≥ StartDate` IValidatableObject checks, all four `GetDeadlineState` outcomes (OnTrack, Approaching, Overdue, Completed), 48 h boundary case, `ScanAndNotifyUpcomingAndOverdueTasksAsync`, and controller permission enforcement.
+
 ## [0.20.0] - 2026-11-30
 ### Added
 - `Controllers/ProjectActivitiesController.cs` and `Views/ProjectActivities/` (`Index`, `Details`, `Create`, `Edit`, `Delete`), project-scoped via `IProjectScopeService`, tracking field progress (`0–100%`) with semantic progress bars and audit logging.

@@ -25,7 +25,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
 - [x] Phase 17: Worker Attendance & Bulk Daily Attendance Sheet (`v0.18.0`)
 - [x] Phase 18: Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement (`v0.19.0`)
-- [ ] Phase 19: Site Activities & Daily Site Reports with Photo Evidence (`v0.20.0`)
+- [x] Phase 19: Site Activities & Daily Site Reports with Photo Evidence (`v0.20.0`)
 - [ ] Phase 20: Project Task Assignment, Deadlines & Overdue Alerts (`v0.21.0`)
 - [ ] Phase 21: Reference Bento Dashboard, Chart.js Analytics & Forecasting (`v0.22.0`)
 - [ ] Phase 22: Report Exports (PDF, Excel, CSV) & Automated Scheduled Reports (`v0.23.0`)
@@ -369,7 +369,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Daily Site Reports upload, store, and render progress photos cleanly in the Details gallery.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-30: Completed `v0.20.0` — `ProjectActivitiesController`, `DailySiteReportsController`, `IFileUploadService` multi-photo gallery (`wwwroot/uploads/reports/`), views, `README.md`, and 73/73 passing tests.
 
 ---
 

@@ -24,7 +24,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - [x] Phase 15: Material Wastage Tracking with Supporting Evidence (`v0.16.0`)
 - [x] Phase 16: Worker Types & Site Workers (*Umubyizi*) CRUD (`v0.17.0`)
 - [x] Phase 17: Worker Attendance & Bulk Daily Attendance Sheet (`v0.18.0`)
-- [ ] Phase 18: Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement (`v0.19.0`)
+- [x] Phase 18: Worker Payments (1:1 `PRESENT` Guard) & Batch Settlement (`v0.19.0`)
 - [ ] Phase 19: Site Activities & Daily Site Reports with Photo Evidence (`v0.20.0`)
 - [ ] Phase 20: Project Task Assignment, Deadlines & Overdue Alerts (`v0.21.0`)
 - [ ] Phase 21: Reference Bento Dashboard, Chart.js Analytics & Forecasting (`v0.22.0`)
@@ -352,7 +352,7 @@ Exam Rubric: [student-guide.md](./student-guide.md)
 - Batch settlement updates `Pending` records to `Paid` with `PaidById` and `AmountPaid`.
 
 **Changelog:**
-- (empty until review)
+- 2026-11-27: Completed `v0.19.0` — `ILaborService` payment engine (`RecordPaymentAsync`, `UpdatePaymentAsync`, `MarkPaymentPaidAsync`, `BatchSettlePaymentsAsync`, `DeletePaymentAsync`), `WorkerPaymentsController`, `[RequirePermission(CanApprovePayments)]`, views, and 66/66 passing tests.
 
 ---
 
